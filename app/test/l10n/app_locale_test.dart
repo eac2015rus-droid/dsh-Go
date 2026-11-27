@@ -26,7 +26,13 @@ void main() {
       }
     });
 
-    test('the first Chinese or English system language decides; others are English', () {
+    test('a Russian system language is Russian', () {
+      expect(AppLocale.resolve(null, const [Locale('ru', 'RU')]), AppLocale.ru);
+      expect(AppLocale.resolve(null, const [Locale('ja'), Locale('ru')]), AppLocale.ru);
+      expect(AppLocale.resolve(AppLocale.ru, const [Locale('zh')]), AppLocale.ru);
+    });
+
+    test('the first Chinese, English or Russian system language decides; others are English', () {
       expect(AppLocale.resolve(null, const [Locale('ja'), Locale('zh')]), AppLocale.zhCN);
       expect(AppLocale.resolve(null, const [Locale('fr'), Locale('en')]), AppLocale.en);
       expect(AppLocale.resolve(null, const [Locale('ja')]), AppLocale.en);
@@ -41,6 +47,10 @@ void main() {
     expect(appL10n.commonItemCount(1), '1 item');
     expect(appL10n.commonItemCount(3), '3 items');
     expect(appL10n.monthDay(DateTime(2026, 3, 5)), 'Mar 5');
+    AppLocale.use(AppLocale.ru);
+    expect(appL10n.commonCancel, 'Отмена');
+    expect(appL10n.commonItemCount(3), '3 элемента');
+    expect(appL10n.commonItemCount(5), '5 элементов');
     AppLocale.use(const Locale('zh'));
     expect(AppLocale.current, AppLocale.zhCN);
     expect(appL10n.monthDay(DateTime(2026, 3, 5)), '3月5日');

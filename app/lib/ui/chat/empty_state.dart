@@ -386,7 +386,7 @@ class ChatEmptyState extends StatelessWidget {
                     shape: const Border(),
                     collapsedShape: const Border(),
                     leading: const Icon(AppIcons.tip, size: 18),
-                    title: Text(AppLocale.isEnglish ? 'Quick start' : '快速上手'),
+                    title: Text(AppLocale.isChinese ? '快速上手' : 'Quick start'),
                     children: [
                       _suggestionsBlock(order, tipList, editorial),
                     ],

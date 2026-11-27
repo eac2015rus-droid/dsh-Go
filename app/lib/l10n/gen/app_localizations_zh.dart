@@ -11751,6 +11751,9 @@ class L10nZh extends L10n {
   String get localeEn => 'English';
 
   @override
+  String get localeRu => 'Русский';
+
+  @override
   String get localEnvChooseTitle => 'DSH 在哪里运行？';
 
   @override

@@ -1,0 +1,9 @@
+{
+  "nearbyThisChat": "Эта беседа",
+  "nearbyPermissionTitle": "Разрешения для этой беседы",
+  "nearbyNewChatDefault": "Новые беседы: {name}",
+  "nearbySetAsDefault": "Использовать для новых бесед",
+  "nearbyManageModels": "Управление моделями",
+  "nearbyPermissionPill": "Разрешения для этой беседы: {name}",
+  "nearbyChange": "Изменить"
+}
