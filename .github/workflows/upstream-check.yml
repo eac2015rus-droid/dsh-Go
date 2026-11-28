@@ -1,0 +1,44 @@
+# Tells you when upstream moved, so the Russian build can be refreshed.
+#
+# Runs weekly and on demand. It does not merge anything: new upstream strings
+# must be translated first, otherwise `l10n_merge.py --locale ru` fails with
+# "has zh but no ru" for every new key. When the issue appears, ask the agent
+# to update the translation and rebuild.
+name: Upstream check
+
+on:
+  schedule:
+    - cron: '0 6 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Compare with upstream
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git remote add upstream https://github.com/ccch1mneyyy/dsh-Go.git
+          git fetch --quiet upstream main
+          behind=$(git rev-list --count HEAD..upstream/main)
+          echo "behind=$behind"
+          if [ "$behind" -eq 0 ]; then
+            gh issue list --search 'Обновление апстрима in:title' --state open --json number \
+              --jq '.[].number' | xargs -r -n1 gh issue close
+            exit 0
+          fi
+          if gh issue list --search 'Обновление апстрима in:title' --state open --json number --jq '.[].number' | grep -q .; then
+            echo "issue already open"
+          else
+            gh issue create \
+              --title "Обновление апстрима: $behind коммит(ов)" \
+              --body "Апстрим ушёл вперёд на $behind коммит(ов). Нужно: обновить перевод новых строк (`python3 app/tool/l10n_merge.py --check --locale ru` покажет отсутствующие ключи), перегенерировать локализацию и собрать APK (Actions → APK (ru))."
+          fi
