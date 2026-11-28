@@ -29,7 +29,7 @@ permissions:
 jobs:
   apk:
     runs-on: ubuntu-24.04
-    timeout-minutes: 60
+    timeout-minutes: 120
     env:
       FLUTTER_VERSION: 3.47.7
     steps:
@@ -77,6 +77,10 @@ jobs:
         run: |
           (cd app && flutter pub get --enforce-lockfile)
           python3 app/tool/l10n_merge.py --locale ru
+
+      # build-apk.sh packages runtime/out/<abi>; build it first (as runtime.yml does).
+      - name: Runtime bundle
+        run: bash runtime/build-runtime.sh arm64-v8a
 
       - name: Build
         run: |
