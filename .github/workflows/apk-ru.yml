@@ -78,6 +78,14 @@ jobs:
           (cd app && flutter pub get --enforce-lockfile)
           python3 app/tool/l10n_merge.py --locale ru
 
+      # tawcroot (the proot helper) is built with a pinned NDK that the runner
+      # does not ship by default.
+      - name: Android NDK 28.2
+        run: |
+          SDK="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-/usr/local/lib/android/sdk}}"
+          yes | "$SDK/cmdline-tools/latest/bin/sdkmanager" --install "ndk;28.2.13676358" > /dev/null
+          echo "ANDROID_NDK_HOME=$SDK/ndk/28.2.13676358" >> "$GITHUB_ENV"
+
       # build-apk.sh packages runtime/out/<abi>; build it first (as runtime.yml does).
       - name: Runtime bundle
         run: bash runtime/build-runtime.sh arm64-v8a
