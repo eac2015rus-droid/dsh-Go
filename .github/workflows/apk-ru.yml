@@ -20,6 +20,7 @@ on:
         options: [side, full]
         default: side
   push:
+    branches: [ru-localization]
     tags: ['ru-v*']
 
 permissions:
