@@ -32,6 +32,8 @@
   "hubTabProgress": "Прогресс",
   "hubTabContext": "Контекст",
   "hubTabSubagents": "Субагенты",
+  "hubTabJobs": "Задачи",
+  "hubSessionJobs": "Задачи",
   "hubPlugins": "Плагины",
   "hubSettingsFullAccessTitle": "Включить полный доступ?",
   "hubSettingsFullAccessBody": "AI не будет спрашивать перед выполнением команд и изменением файлов.",

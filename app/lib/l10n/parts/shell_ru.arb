@@ -274,6 +274,9 @@
   "shellPanelHost": "Хост",
   "shellPanelOpenFull": "Открыть всю страницу",
   "shellPanelNoPlugins": "Для этой беседы пока нет панелей плагинов",
+  "shellPanelTokensUsed": "использовано токенов: {tokens}",
+  "shellPanelMore": "{count, plural, one{ещё {count}} few{ещё {count}} many{ещё {count}} other{ещё {count}}}",
+  "shellPanelTodosLeft": "{count, plural, one{ещё {count} дело} few{ещё {count} дела} many{ещё {count} дел} other{ещё {count} дела}}",
   "shellQuickPanel": "Быстрый доступ",
   "shellQuickPanelHint": "Изменить можно в {path}"
 }

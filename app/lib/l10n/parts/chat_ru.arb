@@ -1,6 +1,7 @@
 {
   "chatBackgroundTaskNotice": "Уведомление о фоновой задаче",
   "chatBackgroundTaskMessage": "Сообщение фоновой задачи",
+  "chatHeaderJobs": "{count, plural, one{{count} фоновая задача} few{{count} фоновые задачи} many{{count} фоновых задач} other{{count} фоновой задачи}}",
   "chatDeclineQuestion": "Пропустить",
   "chatChats": "Беседы",
   "chatViewChatDetails": "Подробности беседы",
