@@ -19,10 +19,10 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/eac2015rus-droid/dsh-Go/releases/latest"><img alt="Скачать APK" src="https://img.shields.io/badge/Скачать-APK-4B67B4?style=for-the-badge&logo=android&logoColor=white&labelColor=2B3245"></a>
+  <a href="https://github.com/eac2015rus-droid/dsh-Go/releases/latest"><img alt="Скачать APK" src="https://img.shields.io/badge/Download-APK-4B67B4?style=for-the-badge&logo=android&logoColor=white&labelColor=2B3245"></a>
   &emsp;
   <img alt="Android 8+" src="https://img.shields.io/badge/Android-8%2B-4B67B4?style=flat-square&labelColor=2B3245">
-  <img alt="Лицензия AGPL-3.0" src="https://img.shields.io/badge/лицензия-AGPL--3.0-4B67B4?style=flat-square&labelColor=2B3245">
+  <img alt="License AGPL-3.0" src="https://img.shields.io/badge/license-AGPL--3.0-4B67B4?style=flat-square&labelColor=2B3245">
   <a href="https://github.com/eac2015rus-droid/dsh-Go/releases/latest"><img alt="Последний релиз" src="https://img.shields.io/github/v/release/eac2015rus-droid/dsh-Go?style=flat-square&label=версия&color=4B67B4&labelColor=2B3245"></a>
 </p>
 
