@@ -93,15 +93,21 @@ jobs:
       - name: Build
         run: |
           if [ "${{ inputs.flavor }}" = "full" ]; then
+            flavour=full
             bash tooling/build-apk.sh -f arm64 --release --no-companion
           else
+            flavour=side
             bash tooling/build-apk.sh -f arm64 --release --side --no-companion
           fi
+          version=$(sed -n 's/^version: *\([^+]*\).*/\1/p' app/pubspec.yaml)
+          mkdir -p dist
+          cp app/build/app/outputs/flutter-apk/app-arm64-release.apk "dist/DSH-Go-ru-$flavour-$version.apk"
+          ls -l dist
 
       - uses: actions/upload-artifact@v4
         with:
           name: dsh-go-ru-apk
-          path: app/build/app/outputs/flutter-apk/*.apk
+          path: dist/*.apk
           if-no-files-found: error
 
       - name: Publish release
@@ -110,6 +116,6 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release create "$GITHUB_REF_NAME" \
-            app/build/app/outputs/flutter-apk/*.apk \
+            dist/*.apk \
             --title "dsh-Go ru $GITHUB_REF_NAME" \
             --notes "Русская сборка. Черновой перевод, вычитка приветствуется."
