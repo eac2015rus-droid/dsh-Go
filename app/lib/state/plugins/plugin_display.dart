@@ -11,19 +11,11 @@ import 'plugin_meta_ru.dart';
 extension PluginDisplay on PluginBundle {
   String titleIn([String? locale]) {
     final tag = locale ?? AppLocale.current.languageCode;
-    if (tag.startsWith('ru')) {
-      final ru = pluginMetaRu[name];
-      if (ru != null) return ru.title;
-    }
-    return title(tag);
+    return russianMetaFor(name, tag)?.title ?? title(tag);
   }
 
   String? summaryIn([String? locale]) {
     final tag = locale ?? AppLocale.current.languageCode;
-    if (tag.startsWith('ru')) {
-      final ru = pluginMetaRu[name];
-      if (ru != null) return ru.summary;
-    }
-    return summary(tag);
+    return russianMetaFor(name, tag)?.summary ?? summary(tag);
   }
 }

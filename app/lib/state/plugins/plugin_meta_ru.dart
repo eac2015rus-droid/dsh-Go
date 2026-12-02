@@ -17,6 +17,11 @@ class PluginMetaRu {
   final String summary;
 }
 
+/// The Russian entry for [packageName], or null when [locale] is not Russian
+/// or the table does not know the bundle.
+PluginMetaRu? russianMetaFor(String packageName, String locale) =>
+    locale.startsWith('ru') ? pluginMetaRu[packageName] : null;
+
 const pluginMetaRu = <String, PluginMetaRu>{
   // Official optional bundles (also carry locale/ru.json in the engine).
   '@deepseek-ai/dsh-personalized-recommendations': PluginMetaRu(

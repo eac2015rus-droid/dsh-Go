@@ -122,21 +122,13 @@ class MarketEntry {
   /// engine's own metadata does not carry yet.
   String titleIn([String? locale]) {
     final tag = locale ?? AppLocale.current.languageCode;
-    if (tag.startsWith('ru')) {
-      final ru = pluginMetaRu[name];
-      if (ru != null) return ru.title;
-    }
-    return title(tag);
+    return russianMetaFor(name, tag)?.title ?? title(tag);
   }
 
   /// [summary] for the app language (or [locale]), Russian included.
   String? summaryIn([String? locale]) {
     final tag = locale ?? AppLocale.current.languageCode;
-    if (tag.startsWith('ru')) {
-      final ru = pluginMetaRu[name];
-      if (ru != null) return ru.summary;
-    }
-    return summary(tag);
+    return russianMetaFor(name, tag)?.summary ?? summary(tag);
   }
 
   static String _haystack(MarketPlugin p, DshGoListing? listing) => [
