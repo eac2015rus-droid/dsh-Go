@@ -118,6 +118,27 @@ class MarketEntry {
   /// The sidecar's summary in [locale], else the index's description.
   String? summary([String locale = 'zh']) => listing?.summary?.resolve(locale) ?? plugin.displayDescription(locale);
 
+  /// [title] for the app language (or [locale]), with the Russian names the
+  /// engine's own metadata does not carry yet.
+  String titleIn([String? locale]) {
+    final tag = locale ?? AppLocale.current.languageCode;
+    if (tag.startsWith('ru')) {
+      final ru = pluginMetaRu[name];
+      if (ru != null) return ru.title;
+    }
+    return title(tag);
+  }
+
+  /// [summary] for the app language (or [locale]), Russian included.
+  String? summaryIn([String? locale]) {
+    final tag = locale ?? AppLocale.current.languageCode;
+    if (tag.startsWith('ru')) {
+      final ru = pluginMetaRu[name];
+      if (ru != null) return ru.summary;
+    }
+    return summary(tag);
+  }
+
   static String _haystack(MarketPlugin p, DshGoListing? listing) => [
     p.name,
     ...?p.title?.all,
@@ -389,7 +410,7 @@ PluginInstallRequest marketInstallRequest(MarketEntry entry, {bool replace = fal
     name: plugin.name,
     spec: target.spec,
     registry: target.registry,
-    title: entry.title(AppLocale.current.languageCode),
+    title: entry.titleIn(AppLocale.current.languageCode),
     published: latest.published,
     replaceInstalled: replace,
     integrity: integrity == null ? null : (version: latest.version, integrity: integrity),

@@ -16,6 +16,7 @@ import '../features/feature_kit.dart';
 import '../features/feature_widgets.dart';
 import '../theme/app_icons.dart';
 import '../theme/theme.dart';
+import '../../state/plugins/plugin_display.dart';
 import 'plugin_actions.dart';
 import 'plugin_detail_sheet.dart';
 import 'plugin_widgets.dart';
@@ -190,7 +191,7 @@ class BundleTile extends ConsumerWidget {
         !readOnly &&
         !ref.read(pluginListViewProvider).readOnly &&
         (ref.read(installedPluginsProvider).value?.any((b) => identical(b, bundle)) ?? false);
-    final summary = bundle.summary();
+    final summary = bundle.summaryIn();
     final switchable = bundle.readOnlyReason == null && (bundle.installed || bundle.optional);
     final running = job?.isActive ?? false;
     // The official market's entry: a newer pinned version, or this one withdrawn.
@@ -240,7 +241,7 @@ class BundleTile extends ConsumerWidget {
 
     // The plugin's own name for people (its native title), else the bundle's.
     final title = displaySnapshot
-        ? bundle.title(Localizations.localeOf(context).languageCode)
+        ? bundle.titleIn(Localizations.localeOf(context).languageCode)
         : ref.watch(nativePluginTitleProvider(bundle.name));
     return Semantics(
       button: !readOnly,

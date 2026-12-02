@@ -22,6 +22,7 @@ import '../engine_settings/engine_settings_page.dart';
 import '../share_code/plugin_share_sheet.dart';
 import '../theme/app_icons.dart';
 import '../theme/theme.dart';
+import '../../state/plugins/plugin_display.dart';
 import 'config/plugin_config_entries.dart';
 import 'market_disclaimer.dart';
 import 'market_widgets.dart';
@@ -115,8 +116,8 @@ class MarketPluginSheet extends ConsumerWidget {
     final installed = bundles?.where((b) => b.name == plugin.name).firstOrNull;
     final needsApp = marketNeedsApp(entry, ref.watch(appVersionProvider));
     final blocked = marketBlockedInstall(entry, installed);
-    final title = entry.title(locale);
-    final description = entry.summary(locale);
+    final title = entry.titleIn(locale);
+    final description = entry.summaryIn(locale);
 
     Widget? jobView;
     if (job != null && job.isActive) {
@@ -408,7 +409,7 @@ class BundleSheet extends ConsumerWidget {
     final bundle = bundles?.where((b) => b.name == name).firstOrNull ?? initial;
     final gone = bundles != null && !bundles.any((b) => b.name == name && bundleGroup(b) != BundleGroup.hidden);
     final job = ref.watch(pluginInstallsProvider.select((jobs) => jobs[name]));
-    final summary = bundle.summary();
+    final summary = bundle.summaryIn();
     final error = bundleErrorText(bundle);
     final canSwitch = bundle.readOnlyReason == null && (bundle.installed || bundle.optional) && !gone;
     final configSource = ref.watch(pluginConfigProvider);
@@ -594,7 +595,7 @@ class BundleSheet extends ConsumerWidget {
                             openSettingsPage(
                               context,
                               row.rowId,
-                              title: configurable.length == 1 ? bundle.title() : row.meta?.title?.resolve(),
+                              title: configurable.length == 1 ? bundle.titleIn() : row.meta?.title?.resolve(),
                             ),
                           ),
                         ),
@@ -673,7 +674,7 @@ class BundleSheet extends ConsumerWidget {
         onPressed: job?.isActive ?? false
             ? null
             : () => unawaited(
-                runPluginInstall(context, PluginInstallRequest(name: bundle.name, spec: spec, title: bundle.title())),
+                runPluginInstall(context, PluginInstallRequest(name: bundle.name, spec: spec, title: bundle.titleIn())),
               ),
         child: Text(job?.isActive ?? false ? l10n.hubPluginInstalling : l10n.commonInstall),
       );

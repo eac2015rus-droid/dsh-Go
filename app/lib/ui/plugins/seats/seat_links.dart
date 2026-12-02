@@ -16,6 +16,7 @@ import '../../engine_settings/schema_form.dart' show SchemaUnsupportedField;
 import '../../theme/app_icons.dart';
 import '../../web/dsh_web_launcher.dart';
 import '../../web/web_target.dart';
+import '../../../state/plugins/plugin_display.dart';
 import 'plugin_seat_page.dart';
 import 'seat_island.dart' show seatIslandLabels;
 
@@ -35,7 +36,7 @@ PluginBundle? seatBundleOf(List<PluginBundle>? bundles, String package) =>
 String seatOccupantTitle(SlotOccupant o, {PluginBundle? bundle}) {
   final label = o.label?.trim();
   if (label != null && label.isNotEmpty) return label;
-  return bundle?.title() ?? o.package;
+  return bundle?.titleIn() ?? o.package;
 }
 
 /// What to call [o] where the app lists it: its label, else the label of
@@ -182,7 +183,7 @@ class SeatWebLink extends ConsumerWidget {
       );
     }
     final config = o.slot == Slots.bundleConfig || o.slot == Slots.rowConfig;
-    final entry = seatRowEntry(ref, seat, item, title: config ? (bundle?.title() ?? name) : name);
+    final entry = seatRowEntry(ref, seat, item, title: config ? (bundle?.titleIn() ?? name) : name);
     return ListPageRow(
       icon: config ? AppIcons.configure : AppIcons.plugin,
       title: config ? seatConfigTitle(o, bundle: bundle) : name,

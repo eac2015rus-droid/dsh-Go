@@ -342,8 +342,8 @@ class MarketCard extends ConsumerWidget {
     final bundles = ref.watch(installedPluginsProvider.select((s) => s.value));
     final job = ref.watch(pluginInstallsProvider.select((jobs) => jobs[plugin.name]));
     final status = marketInstallStatus(plugin, bundles);
-    final title = entry.title(locale);
-    final description = entry.summary(locale);
+    final title = entry.titleIn(locale);
+    final description = entry.summaryIn(locale);
     final failed = job != null && job.phase == PluginInstallPhase.failed ? job.failure : null;
     final line = failed != null ? l10n.pluginsFailureDetails(failed.title) : [?plugin.author, ?description].join(' · ');
     final badges = [

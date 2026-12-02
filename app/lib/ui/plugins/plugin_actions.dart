@@ -16,6 +16,7 @@ import 'market_widgets.dart';
 import 'plugin_widgets.dart';
 import '../common/brief_notice.dart';
 import '../common/undo_notice_window.dart';
+import '../../state/plugins/plugin_display.dart';
 
 /// Install/remove flows shared by the list, the cards and the sheets. They
 /// capture the [ProviderContainer], messenger and root navigator up front so
@@ -81,7 +82,7 @@ Future<void> updateMarketEntry(BuildContext context, MarketEntry entry, {String?
   if (!identical(container.read(pluginHostProvider), host)) return;
   final ok = await confirmPluginUpdate(
     context,
-    name: entry.title(Localizations.localeOf(context).languageCode),
+    name: entry.titleIn(Localizations.localeOf(context).languageCode),
     bundleName: entry.name,
     from: from,
     to: entry.plugin.latest.version,
@@ -118,7 +119,7 @@ Future<bool> confirmMarketRisk(BuildContext context, MarketEntry entry) async {
         builder: (dialog) {
           final theme = Theme.of(dialog);
           return AlertDialog(
-            title: Text(l10n.marketRiskConfirmTitle(entry.title(Localizations.localeOf(context).languageCode))),
+            title: Text(l10n.marketRiskConfirmTitle(entry.titleIn(Localizations.localeOf(context).languageCode))),
             content: SingleChildScrollView(
               child: Column(
                 mainAxisSize: MainAxisSize.min,
@@ -368,7 +369,7 @@ Future<bool> removePluginBundle(BuildContext context, PluginBundle bundle, {Rout
   final host = container.read(pluginHostProvider);
   final generation = host?.client.mux.generation;
   final readyGeneration = host?.client.mux.lastReadyGenerationNumber;
-  final title = bundle.title();
+  final title = bundle.titleIn();
   final colors = DshColors.of(context);
   final ok = await showAppDialog<bool>(
     context: context,

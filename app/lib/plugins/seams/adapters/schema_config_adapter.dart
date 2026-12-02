@@ -20,6 +20,7 @@ import '../seat_models.dart';
 import '../seat_planner.dart';
 import '../seat_state.dart';
 import '../slot_catalog.dart';
+import '../../../state/plugins/plugin_display.dart';
 
 class SchemaConfigAdapter implements NativeSlotAdapter {
   const SchemaConfigAdapter();
@@ -82,7 +83,7 @@ class SchemaConfigSeat extends ConsumerWidget {
               title: single ? l10n.commonSettings : rowTitle(ns),
               chevron: true,
               onTap: () => unawaited(
-                openSettingsPage(context, ns, title: single ? (bundle?.title() ?? occupant.label) : rowTitle(ns)),
+                openSettingsPage(context, ns, title: single ? (bundle?.titleIn() ?? occupant.label) : rowTitle(ns)),
               ),
             ),
         ],

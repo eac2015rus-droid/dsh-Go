@@ -37,6 +37,7 @@ import '../plugin_detail_sheet.dart' show showBundleSheet;
 import '../seats/plugin_seat_page.dart';
 import '../seats/seat_links.dart' show seatBundleOf, seatEntryTitle, seatWebOpenerProvider, seatWebTarget;
 import '../seats/session_plugins_tab.dart' show sessionPluginPlanProvider;
+import '../../../state/plugins/plugin_display.dart';
 import 'native_panel.dart';
 
 /// The measured geometry (`chat_plugins_sheet_test.dart`).
@@ -268,7 +269,7 @@ class _WebPluginsState extends ConsumerState<_WebPlugins> {
     final theme = Theme.of(context);
     final web = widget.web;
     final bundles = ref.watch(installedPluginsProvider.select((s) => s.value));
-    final names = [for (final package in web.packages) seatBundleOf(bundles, package)?.title() ?? package];
+    final names = [for (final package in web.packages) seatBundleOf(bundles, package)?.titleIn() ?? package];
     final spec = web.island;
     final island = ref.watch(seatRenderersProvider).island;
     final pages = [
@@ -362,7 +363,7 @@ class _WebPluginsState extends ConsumerState<_WebPlugins> {
                   key: ValueKey('chat-plugins-settings|$package'),
                   icon: AppIcons.settings,
                   title: l10n.commonSettings,
-                  meta: web.packages.length > 1 ? bundle.title() : null,
+                  meta: web.packages.length > 1 ? bundle.titleIn() : null,
                   chevron: true,
                   onTap: () => unawaited(showBundleSheet(context, bundle)),
                 ),

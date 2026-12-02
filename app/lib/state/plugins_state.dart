@@ -18,6 +18,7 @@ import 'android_features.dart';
 import 'app_info.dart';
 import 'connection_state.dart';
 import 'market_sidecar.dart';
+import 'plugins/plugin_meta_ru.dart';
 
 export 'market_sidecar.dart';
 import 'read_list_cache.dart';

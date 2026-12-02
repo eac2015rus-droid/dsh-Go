@@ -38,6 +38,7 @@ import '../terminal/terminal_page.dart';
 import '../theme/app_icons.dart';
 import '../web/web_target.dart';
 import '../workspace/workspaces_page.dart';
+import '../../state/plugins/plugin_display.dart';
 import 'feature_widgets.dart' show openSessionInChat;
 import 'jobs_page.dart';
 import 'permission_page.dart';
@@ -489,7 +490,7 @@ FeatureItem pluginPanelFeature(SeatItem item, {List<PluginBundle>? bundles, Seat
   final bundle = seatBundleOf(bundles, o.package);
   // The panel's name is on its sidebar entry; `main` itself has none.
   final title = seatEntryTitle(o, inventory: inventory, bundle: bundle);
-  final by = owner ?? bundle?.title() ?? o.package;
+  final by = owner ?? bundle?.titleIn() ?? o.package;
   final named = by.trim().isNotEmpty && by != o.package && by != title;
   final native = inventory?.nativePanel(o.package, o.cell);
   final page = SeatRequest(slot: Slots.main, placement: SeatPlacement.page, package: o.package, cell: o.cell);
