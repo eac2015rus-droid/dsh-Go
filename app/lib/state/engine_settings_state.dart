@@ -19,7 +19,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../l10n/l10n.dart';
 import 'connection_state.dart';
 import 'engine_error_text.dart';
+import 'engine_text_ru.dart';
 import 'media_catalog.dart' show mediaKeyRefsOf;
+import 'plugins/plugin_display.dart';
 import 'plugins_state.dart';
 
 export 'package:dsh_client/dsh_client.dart'
@@ -1099,6 +1101,17 @@ String? chineseText(LocalizedText? text) {
   return plain != null && _cjk.hasMatch(plain) ? plain.trim() : null;
 }
 
+/// The Russian variant of a package text (`ru`, `ru-RU`…); null when the
+/// package has none. Russian never falls back to English here, exactly like
+/// [chineseText].
+String? russianText(LocalizedText? text) {
+  if (text == null) return null;
+  for (final MapEntry(:key, :value) in text.values.entries) {
+    if ((key == 'ru' || key.startsWith('ru-')) && value.trim().isNotEmpty) return value.trim();
+  }
+  return null;
+}
+
 /// The inventory joined with the bundle list: titles in Chinese, the bundle
 /// and version each entry comes from. Pure for testing.
 ({List<InventoryItem> global, Map<String, List<InventoryItem>> presets}) inventoryItems(
@@ -1117,13 +1130,28 @@ String? chineseText(LocalizedText? text) {
       }
       return (source: null, bundle: null, version: null);
     }
-    final title = owner.meta?.title?.resolve('zh');
+    final title = AppLocale.isRussian ? owner.titleIn('ru') : owner.meta?.title?.resolve('zh');
     final name =
         _bundleNames[owner.name] ?? (title == null || title == owner.name ? shortModuleName(owner.name) : title);
     return (source: name, bundle: owner.name, version: owner.version);
   }
 
-  String titleOf(PluginDisplayMeta? meta, String moduleName) => chineseText(meta?.title) ?? shortModuleName(moduleName);
+  // Russian reads from our table, then the package's own `ru`, then Chinese:
+  // the packages carry no English-only components worth showing.
+  final russian = AppLocale.isRussian;
+  String? packageText(LocalizedText? text) =>
+      russian ? russianText(text) ?? chineseText(text) : chineseText(text);
+  String titleOf(PluginDisplayMeta? meta, String moduleName) {
+    final ours = russianEngineText(moduleName, AppLocale.current.languageCode);
+    if (ours != null) return ours.title;
+    return packageText(meta?.title) ?? shortModuleName(moduleName);
+  }
+
+  String? descriptionOf(PluginDisplayMeta? meta, String moduleName) {
+    final ours = russianEngineText(moduleName, AppLocale.current.languageCode);
+    if (ours?.summary case final summary?) return summary;
+    return packageText(meta?.description);
+  }
 
   final providedBy = <String, List<String>>{};
   for (final preset in inventory.presets) {
@@ -1142,8 +1170,8 @@ String? chineseText(LocalizedText? text) {
           entryId: e.entryId,
           moduleName: e.moduleName,
           title: titleOf(e.meta, e.moduleName),
-          description: chineseText(e.meta?.description),
-          system: chineseText(e.meta?.title) == null,
+          description: descriptionOf(e.meta, e.moduleName),
+          system: packageText(e.meta?.title) == null,
           icon: e.meta?.icon,
           status: inventoryStatus(enabled: e.enabled, fiberPhase: e.fiberPhase),
           source: from.source,
@@ -1164,8 +1192,8 @@ String? chineseText(LocalizedText? text) {
               entryId: row.entryId ?? row.moduleName,
               moduleName: row.moduleName,
               title: titleOf(row.meta, row.moduleName),
-              description: chineseText(row.meta?.description),
-              system: chineseText(row.meta?.title) == null,
+              description: descriptionOf(row.meta, row.moduleName),
+              system: packageText(row.meta?.title) == null,
               icon: row.meta?.icon,
               status: inventoryStatus(enabled: row.enabled, fiberPhase: row.fiberPhase, conditional: row.conditional),
               source: from.source,

@@ -201,13 +201,16 @@ final marketCatalogProvider = FutureProvider<MarketCatalog>((ref) async {
 
 /// The official market (docs/design/plugin-market.md): a format-1 index with
 /// one pinned version per plugin, and the DSH Go sidecar (`dsh-go.json`)
-/// beside it, read from [officialMarketBases]. Wherever it was read, the
-/// index is the Worker's (this URL resolves its links).
-const officialIndexUrl = 'https://go.dshtui.com/market/index.json';
+/// beside it, read from [officialMarketBases].
+///
+/// This build reads the Russian catalog: a fork of the upstream
+/// `ccch1mneyyy/dsh-go-market` that adds `ru` titles and summaries to every
+/// entry, published by its own `publish.yml` on GitHub Pages.
+const officialIndexUrl = 'https://eac2015rus-droid.github.io/dsh-go-market/index.json';
 
-/// Where both files are read, in turn: the public bucket the Worker's cron
-/// writes (no Worker request), then the Worker.
-const officialMarketBases = ['https://dl.dshtui.com/market/', 'https://go.dshtui.com/market/'];
+/// Where both files are read, in turn. One base here: the fork publishes both
+/// files together, so a fallback would only ever serve the other language.
+const officialMarketBases = ['https://eac2015rus-droid.github.io/dsh-go-market/'];
 
 /// How long the copy on the phone is used without asking the server.
 const officialMarketFresh = Duration(hours: 6);
@@ -315,7 +318,7 @@ Future<MarketCatalog> fetchOfficialMarket({MarketFileFetcher get = fetchMarketFi
   }
   if (copy != null) return _officialCatalog(copy.index, parseMarketSidecarText(copy.sidecar));
   if (_notPublished(failure)) {
-    return MarketCatalog(MarketIndex(url: Uri.parse(officialIndexUrl), title: LocalizedText.plain('go.dshtui.com')));
+    return MarketCatalog(MarketIndex(url: Uri.parse(officialIndexUrl), title: LocalizedText.plain('eac2015rus-droid.github.io')));
   }
   throw failure!;
 }
