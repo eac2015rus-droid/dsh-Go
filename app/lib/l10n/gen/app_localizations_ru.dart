@@ -28087,7 +28087,7 @@ class L10nRu extends L10n {
       'У этой карты нет описания и заметок.';
 
   @override
-  String get tavernNovelIndent => 'Абзацный отступ в 小说';
+  String get tavernNovelIndent => 'Абзацный отступ в стиле веб-новеллы';
 
   @override
   String get tavernNovelIndentSubtitle =>

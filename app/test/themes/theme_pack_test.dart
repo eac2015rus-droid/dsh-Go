@@ -238,14 +238,23 @@ void main() {
     expect(() => ThemePack.parse(seamManifest({'extends': 'not-a-built-in'})), throwsFormatException);
   });
 
-  test('localized text prefers the matching language and falls back to the other', () {
+  test('localized text prefers the matching language, then English, then Chinese', () {
     const both = ThemeLocalizedText(zh: '你好', en: 'Hello');
     expect(both.resolve('en'), 'Hello');
     expect(both.resolve('zh'), '你好');
-    expect(both.resolve('ja'), '你好');
-    expect(both.resolve(null), '你好');
+    // Languages the packs are not written in read English, never Chinese.
+    expect(both.resolve('ja'), 'Hello');
+    expect(both.resolve(null), 'Hello');
     expect(const ThemeLocalizedText(zh: '你好').resolve('en'), '你好');
     expect(const ThemeLocalizedText(en: 'Hello').resolve('zh'), 'Hello');
+
+    const russian = ThemeLocalizedText(zh: '你好', en: 'Hello', ru: 'Привет');
+    expect(russian.resolve('ru'), 'Привет');
+    expect(russian.resolve('en'), 'Hello');
+    expect(russian.resolve('zh'), '你好');
+    // A pack written before Russian existed reads English in a Russian app.
+    expect(both.resolve('ru'), 'Hello');
+    expect(const ThemeLocalizedText(zh: '你好').resolve('ru'), '你好');
   });
 
   test('validator accepts WebP and GIF images only when the header matches the extension', () {

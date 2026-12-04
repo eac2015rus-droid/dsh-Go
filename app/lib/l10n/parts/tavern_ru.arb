@@ -537,7 +537,7 @@
   "tavernCharacterTabCard": "Карта",
   "tavernCharacterTabSetup": "Настройка",
   "tavernCharacterNoDefinition": "У этой карты нет описания и заметок.",
-  "tavernNovelIndent": "Абзацный отступ в 小说",
+  "tavernNovelIndent": "Абзацный отступ в стиле веб-новеллы",
   "tavernNovelIndentSubtitle": "Каждый абзац начинается с отступа в два знака, как в книге",
   "tavernShelfSelect": "Выбрать",
   "tavernShelfPicked": "Выбрано: {count}",
