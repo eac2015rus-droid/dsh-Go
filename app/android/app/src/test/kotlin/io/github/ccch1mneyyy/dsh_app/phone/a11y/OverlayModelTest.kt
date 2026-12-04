@@ -11,9 +11,10 @@ import io.github.ccch1mneyyy.dsh_app.pet.Side
 import io.github.ccch1mneyyy.dsh_app.pet.SafeArea
 
 class OverlayModelTest {
-    // The core's own formats (values-zh/i18n_strings.xml, values/i18n_strings.xml).
+    // The core's own formats (values-zh, values and values-ru i18n_strings.xml).
     private val zh = StatusLines("免确认 · %1\$s", "DSH 正在操作 · %1\$s")
     private val en = StatusLines("No approval needed · %1\$s", "DSH is acting · %1\$s")
+    private val ru = StatusLines("Подтверждение не нужно · %1\$s", "DSH действует · %1\$s")
 
     // ---- 状态行：胶囊只说正在做的事 ------------------------------------------------------------------
 
@@ -23,6 +24,11 @@ class OverlayModelTest {
         // Keys come through the same prefix (phone_status_press).
         assertEquals("按返回", zh.parse("DSH 正在操作 · 按返回").text)
         assertEquals(StatusLine("Tap “Send”", waived = true, acting = true), en.parse("No approval needed · DSH is acting · Tap “Send”"))
+        // Russian prefixes are just as long, and the step text keeps its quotes.
+        assertEquals(
+            StatusLine("Нажать «Отправить»", waived = true, acting = true),
+            ru.parse("Подтверждение не нужно · DSH действует · Нажать «Отправить»"),
+        )
     }
 
     @Test fun readingTheScreenStaysAsItIsAndIsNotAStep() {

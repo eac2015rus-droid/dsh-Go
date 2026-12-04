@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="phone_selfcheck_target_title">Проверка телефона на месте</string>
+    <string name="phone_selfcheck_target_tap">Увеличить счётчик проверки</string>
+    <string name="phone_selfcheck_target_input">Проверка замены фиксированного текста</string>
+    <string name="phone_selfcheck_target_pattern">Локальный тестовый узор из пикселей</string>
+</resources>

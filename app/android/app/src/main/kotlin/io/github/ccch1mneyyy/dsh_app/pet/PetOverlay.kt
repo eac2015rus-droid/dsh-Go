@@ -403,10 +403,19 @@ internal object PetOverlay {
 
     private fun companionWords(original: PetBubble?): PetBubble? {
         if (!companionResident || original == null || original.ask != null) return original
+        val russian = app.resources.configuration.locales[0].language == "ru"
         val chinese = app.resources.configuration.locales[0].language == "zh"
         val words = when (original.kind) {
-            "done" -> if (chinese) "那边做完了，要看看吗？" else "That task is done. Want to take a look?"
-            "error" -> if (chinese) "那边遇到点问题，一起看看吧。" else "That task hit a problem. Shall we look?"
+            "done" -> when {
+                russian -> "Там всё готово. Посмотрим?"
+                chinese -> "那边做完了，要看看吗？"
+                else -> "That task is done. Want to take a look?"
+            }
+            "error" -> when {
+                russian -> "Там что-то пошло не так. Глянем вместе?"
+                chinese -> "那边遇到点问题，一起看看吧。"
+                else -> "That task hit a problem. Shall we look?"
+            }
             else -> return original
         }
         return original.copy(text = words)
