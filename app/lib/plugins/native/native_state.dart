@@ -31,6 +31,7 @@ import '../../state/plugins_state.dart';
 import '../../ui_config/ui_config_ignores.dart' show uiHostKey;
 import '../../ui/chat/dsh_ui/dsh_ui_model.dart' show dshUiPluginComponents;
 import '../../state/plugins/plugin_display.dart';
+import 'plugin_text_ru.dart';
 import 'native_model.dart';
 import 'native_platform.dart';
 
@@ -218,7 +219,7 @@ final nativeContributionsProvider = Provider<NativeContributions>((ref) {
 /// package name.
 final nativePluginTitleProvider = Provider.family<String, String>((ref, package) {
   final declared = ref.watch(nativeContributionsProvider.select((c) => c.plugin(package)?.title?.trim()));
-  if (declared != null && declared.isNotEmpty) return declared;
+  if (declared != null && declared.isNotEmpty) return russianPluginText(declared) ?? declared;
   final bundle = ref.watch(
     installedPluginsProvider.select((s) => s.value?.where((b) => b.name == package).firstOrNull),
   );

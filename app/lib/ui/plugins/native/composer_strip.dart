@@ -18,6 +18,7 @@ import '../../../state/plugins_state.dart';
 import '../../pets/pet_perch.dart';
 import '../../theme/theme.dart';
 import '../plugin_widgets.dart' show PluginAvatar;
+import '../../../plugins/native/plugin_text_ru.dart';
 import 'native_panel.dart';
 import 'native_taps.dart';
 import 'native_tone.dart';
@@ -138,7 +139,7 @@ class ComposerStrip extends StatelessWidget {
   final data = state.data;
   final map = data is Map ? data : null;
   final raw = map == null ? strip.text : (map['text'] is String ? map['text'] as String : null);
-  final text = (raw ?? '').replaceAll(RegExp(r'\s+'), ' ').trim();
+  final text = (russianPluginText(raw) ?? raw ?? '').replaceAll(RegExp(r'\s+'), ' ').trim();
   final runes = text.runes.toList();
   final cut = runes.length <= NativeLimits.stripTextMax
       ? text
