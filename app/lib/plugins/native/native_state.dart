@@ -54,7 +54,11 @@ final nativeLocaleProvider = Provider<String>((ref) {
     ref.onDispose(() => binding.removeObserver(observer));
   }
   final locale = AppLocale.resolve(chosen, binding.platformDispatcher.locales);
-  return locale.languageCode == 'en' ? 'en' : 'zh-CN';
+  // Plugins ship a Chinese and an English dictionary and pick English only for
+  // a locale that starts with 'en' — anything else falls back to Chinese. A
+  // Russian interface therefore sends 'en', which those plugins do understand;
+  // our own labels come from the app, not from here.
+  return locale.languageCode == 'zh' ? 'zh-CN' : 'en';
 });
 
 class _SystemLocales with WidgetsBindingObserver {
