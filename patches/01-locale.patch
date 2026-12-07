@@ -1,5 +1,5 @@
 diff --git a/app/lib/l10n/l10n.dart b/app/lib/l10n/l10n.dart
-index 40d19e78..ea4891ca 100644
+index 40d19e7..09eb6d4 100644
 --- a/app/lib/l10n/l10n.dart
 +++ b/app/lib/l10n/l10n.dart
 @@ -22,10 +22,11 @@ bool get wordsForIos => !kIsWeb && defaultTargetPlatform == TargetPlatform.iOS;
@@ -15,7 +15,7 @@ index 40d19e78..ea4891ca 100644
  
    static Locale _locale = zhCN;
    static L10n _l10n = lookupL10n(zhCN);
-@@ -35,22 +36,40 @@ abstract final class AppLocale {
+@@ -35,22 +36,46 @@ abstract final class AppLocale {
  
    static bool get isEnglish => _locale.languageCode == 'en';
  
@@ -24,6 +24,12 @@ index 40d19e78..ea4891ca 100644
 +  /// Chinese interface: the few hardcoded zh/en pairs use English for
 +  /// every other language, Russian included.
 +  static bool get isChinese => _locale.languageCode == 'zh';
++
++  /// A hand-written `zh`/`en` pair: its English side is shown for English and
++  /// for every other language without a pair — Russian included. The ARB
++  /// strings behind `context.l10n` carry the Russian; pairs are the leftovers
++  /// that never made it into an ARB file.
++  static bool get readsEnglish => !isChinese;
 +
    static L10n get l10n => _l10n;
  
@@ -61,7 +67,7 @@ index 40d19e78..ea4891ca 100644
      return (system == null || system.isEmpty) ? zhCN : en;
    }
 diff --git a/app/lib/l10n/parts/locale_en.arb b/app/lib/l10n/parts/locale_en.arb
-index 5593d9a9..c877e351 100644
+index 5593d9a..c877e35 100644
 --- a/app/lib/l10n/parts/locale_en.arb
 +++ b/app/lib/l10n/parts/locale_en.arb
 @@ -2,5 +2,6 @@
@@ -75,7 +81,7 @@ index 5593d9a9..c877e351 100644
 +  "localeRu": "Русский"
 +}
 diff --git a/app/lib/l10n/parts/locale_zh.arb b/app/lib/l10n/parts/locale_zh.arb
-index e6627c9b..b2283a65 100644
+index e6627c9..b2283a6 100644
 --- a/app/lib/l10n/parts/locale_zh.arb
 +++ b/app/lib/l10n/parts/locale_zh.arb
 @@ -2,5 +2,6 @@
@@ -89,7 +95,7 @@ index e6627c9b..b2283a65 100644
 +  "localeRu": "Русский"
 +}
 diff --git a/app/lib/state/locale_state.dart b/app/lib/state/locale_state.dart
-index 29841bea..c02e65cd 100644
+index 29841be..c02e65c 100644
 --- a/app/lib/state/locale_state.dart
 +++ b/app/lib/state/locale_state.dart
 @@ -11,13 +11,15 @@ import 'notify_state.dart';
@@ -110,7 +116,7 @@ index 29841bea..c02e65cd 100644
  
    static AppLanguage parse(String? v) =>
 diff --git a/app/lib/ui/settings/language_tile.dart b/app/lib/ui/settings/language_tile.dart
-index 5d5e0f31..216b6eb9 100644
+index 5d5e0f3..216b6eb 100644
 --- a/app/lib/ui/settings/language_tile.dart
 +++ b/app/lib/ui/settings/language_tile.dart
 @@ -28,6 +28,7 @@ class LanguageSettingsTile extends ConsumerWidget {

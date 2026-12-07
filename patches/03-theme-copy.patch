@@ -1,8 +1,16 @@
 diff --git a/app/lib/themes/theme_pack.dart b/app/lib/themes/theme_pack.dart
-index 1e28d767..7f1daa44 100644
+index 1e28d76..19aba3f 100644
 --- a/app/lib/themes/theme_pack.dart
 +++ b/app/lib/themes/theme_pack.dart
-@@ -110,22 +110,29 @@ String? _imageAsset(Object? value, String path) {
+@@ -3,6 +3,7 @@
+ // crossing the ui/ dependency boundary.
+ 
+ import 'package:flutter/foundation.dart';
++import 'theme_text_ru.dart';
+ 
+ const userThemePrefix = 'user-';
+ 
+@@ -110,22 +111,29 @@ String? _imageAsset(Object? value, String path) {
    return value as String;
  }
  
@@ -37,7 +45,7 @@ index 1e28d767..7f1daa44 100644
      }
      String? text(String key) {
        final v = raw[key];
-@@ -134,18 +141,25 @@ class ThemeLocalizedText {
+@@ -134,18 +142,25 @@ class ThemeLocalizedText {
        return v as String;
      }
  
@@ -68,7 +76,20 @@ index 1e28d767..7f1daa44 100644
  }
  
  @immutable
-@@ -1952,7 +1966,7 @@ class ThemePack {
+@@ -1606,6 +1621,12 @@ class ThemePack {
+   String get publicId => folderPath != null ? publicThemeIdFor(id) : id;
+ 
+   String displayName([String? languageCode]) {
++    // Russian names live in the overlay, keyed by id: the pack schema is
++    // serialized into theme.json, so a new field would change the format.
++    final russian = languageCode != null && languageCode.startsWith('ru')
++        ? themeTitleRu(id)
++        : null;
++    if (russian != null) return russian;
+     if (languageCode == 'en' && titleEn != null && titleEn!.trim().isNotEmpty) {
+       return titleEn!.trim();
+     }
+@@ -1952,7 +1973,7 @@ class ThemePack {
        turnDivider: ThemeTurnDivider.dots,
        headingStyle: ThemeHeadingStyle.underline,
        headerTitleFont: ThemeHeaderTitleFont.heading,
@@ -77,7 +98,7 @@ index 1e28d767..7f1daa44 100644
      ),
      emptyState: ThemeEmptyStateSpec(
        layout: ThemeEmptyLayout.centered,
-@@ -1960,7 +1974,7 @@ class ThemePack {
+@@ -1960,7 +1981,7 @@ class ThemePack {
        heroGlyph: '墨',
        useReadingFontForGreeting: true,
        showConnectedSubtitle: false,
@@ -86,7 +107,7 @@ index 1e28d767..7f1daa44 100644
        suggestionsDisplay: ThemeSuggestionsDisplay.expanded,
      ),
    );
-@@ -2080,8 +2094,8 @@ class ThemePack {
+@@ -2080,8 +2101,8 @@ class ThemePack {
        heroScale: 1.1,
        useReadingFontForGreeting: true,
        showConnectedSubtitle: true,
@@ -97,7 +118,7 @@ index 1e28d767..7f1daa44 100644
        suggestionsDisplay: ThemeSuggestionsDisplay.grid,
      ),
    );
-@@ -2198,13 +2212,13 @@ class ThemePack {
+@@ -2198,13 +2219,13 @@ class ThemePack {
        headerTitleFont: ThemeHeaderTitleFont.code,
        userLabel: ThemeLocalizedText(en: 'you \$'),
        assistantLabel: ThemeLocalizedText(en: 'dsh >'),
@@ -113,7 +134,7 @@ index 1e28d767..7f1daa44 100644
        suggestionsDisplay: ThemeSuggestionsDisplay.grid,
      ),
    );
-@@ -2312,13 +2326,13 @@ class ThemePack {
+@@ -2312,13 +2333,13 @@ class ThemePack {
        turnDivider: ThemeTurnDivider.fade,
        headingStyle: ThemeHeadingStyle.marker,
        bulletStyle: ThemeBulletStyle.diamond,
@@ -129,7 +150,7 @@ index 1e28d767..7f1daa44 100644
        suggestionsDisplay: ThemeSuggestionsDisplay.grid,
      ),
    );
-@@ -2440,7 +2454,7 @@ class ThemePack {
+@@ -2440,7 +2461,7 @@ class ThemePack {
        heroScale: 1.1,
        useReadingFontForGreeting: true,
        showConnectedSubtitle: true,
@@ -138,8 +159,166 @@ index 1e28d767..7f1daa44 100644
        suggestionsDisplay: ThemeSuggestionsDisplay.expanded,
      ),
    );
+diff --git a/app/lib/ui/settings/appearance/theme_packs_section.dart b/app/lib/ui/settings/appearance/theme_packs_section.dart
+index f0a44ec..0825325 100644
+--- a/app/lib/ui/settings/appearance/theme_packs_section.dart
++++ b/app/lib/ui/settings/appearance/theme_packs_section.dart
+@@ -21,6 +21,7 @@ import '../../theme/app_icons.dart';
+ import '../../theme/theme.dart';
+ import '../../workshop/workshop_screen.dart';
+ import 'theme_studio_sheet.dart';
++import '../../../themes/theme_text_ru.dart';
+ 
+ export 'theme_studio_sheet.dart' show ThemeStudioSheet;
+ 
+@@ -70,7 +71,7 @@ class _ThemePacksSectionState extends ConsumerState<ThemePacksSection> {
+ 
+   Future<void> _importZip() async {
+     if (_busy) return;
+-    final english = AppLocale.isEnglish;
++    final english = AppLocale.readsEnglish;
+     File? zip;
+     setState(() => _busy = true);
+     try {
+@@ -107,7 +108,7 @@ class _ThemePacksSectionState extends ConsumerState<ThemePacksSection> {
+ 
+   Future<void> _exportZip(ThemePack pack) async {
+     if (_busy) return;
+-    final english = AppLocale.isEnglish;
++    final english = AppLocale.readsEnglish;
+     setState(() => _busy = true);
+     Directory? tempDir;
+     try {
+@@ -138,7 +139,7 @@ class _ThemePacksSectionState extends ConsumerState<ThemePacksSection> {
+   }
+ 
+   Future<void> _removePack(ThemePack pack) async {
+-    final english = AppLocale.isEnglish;
++    final english = AppLocale.readsEnglish;
+     final activeId = ref.read(appearanceProvider).themePackId;
+     await ref.read(themeLibraryProvider).remove(pack.id);
+     ref.invalidate(userThemesProvider);
+@@ -167,14 +168,14 @@ class _ThemePacksSectionState extends ConsumerState<ThemePacksSection> {
+     if (!mounted) return;
+     showBriefNotice(
+       context,
+-      AppLocale.isEnglish ? 'Saved and applied "${saved.displayName('en')}".' : '已保存并启用「${saved.displayName('zh')}」。',
++      AppLocale.readsEnglish ? 'Saved and applied "${saved.displayName('en')}".' : '已保存并启用「${saved.displayName('zh')}」。',
+     );
+   }
+ 
+   @override
+   Widget build(BuildContext context) {
+-    final english = AppLocale.isEnglish;
+-    final lang = english ? 'en' : 'zh';
++    final english = AppLocale.readsEnglish;
++    final lang = AppLocale.current.languageCode;
+     final activeId = ref.watch(appearanceProvider.select((s) => s.themePackId));
+     final userThemes = ref.watch(userThemesProvider).value ?? const <ThemePack>[];
+     final workshopAvailable = ref.watch(workshopAvailableProvider);
+@@ -316,13 +317,14 @@ class _ThemePackRow extends StatelessWidget {
+         colors: [top, bottom],
+       ),
+     };
+-    final subtitle = pack.description.isNotEmpty
++    final russianDescription = themeDescriptionRu(pack.id);
++    final subtitle = russianDescription ?? (pack.description.isNotEmpty
+         ? pack.description
+         : [
+             pack.surfaces.preset.name,
+             if (pack.typography.readingFont != 'system') pack.typography.readingFont,
+             ...pack.tags,
+-          ].join(' · ');
++          ].join(' · '));
+     final english = languageCode == 'en';
+ 
+     return ListPageRow(
+diff --git a/app/lib/ui/settings/appearance/theme_studio_sheet.dart b/app/lib/ui/settings/appearance/theme_studio_sheet.dart
+index 35047f2..8c3d2b5 100644
+--- a/app/lib/ui/settings/appearance/theme_studio_sheet.dart
++++ b/app/lib/ui/settings/appearance/theme_studio_sheet.dart
+@@ -19,6 +19,7 @@ import 'theme_studio_groups.dart';
+ import 'theme_studio_json.dart';
+ import 'theme_studio_preview.dart';
+ import 'theme_studio_problems.dart';
++import '../../../themes/theme_text_ru.dart';
+ 
+ /// The groups in page order, with the names the jump row shows.
+ const _groups = <(String id, String zh, String en)>[
+@@ -94,7 +95,7 @@ class _ThemeStudioSheetState extends ConsumerState<ThemeStudioSheet> {
+     _resolved = (_previewDark ? buildDarkTheme : buildLightTheme)(
+       accent: AppAccent.fromThemePack(draft),
+       glassBlur: _glassBlur,
+-      glyphLocale: AppLocale.isEnglish ? AppLocale.zhCN : null,
++      glyphLocale: AppLocale.readsEnglish ? AppLocale.zhCN : null,
+       themePack: draft,
+       loadedFonts: {...?_savedFonts, ..._c.fontFamilies},
+     );
+@@ -149,8 +150,8 @@ class _ThemeStudioSheetState extends ConsumerState<ThemeStudioSheet> {
+   }
+ 
+   Future<void> _pickTemplate() async {
+-    final english = AppLocale.isEnglish;
+-    final lang = english ? 'en' : 'zh';
++    final english = AppLocale.readsEnglish;
++    final lang = AppLocale.current.languageCode;
+     final picked = await showAppSheet<ThemePack>(
+       context,
+       builder: (sheetContext) => Column(
+@@ -169,8 +170,9 @@ class _ThemeStudioSheetState extends ConsumerState<ThemeStudioSheet> {
+                     shape: RoundedRectangleBorder(borderRadius: AppShape.radiusMd),
+                     leading: _TemplateDot(pack: pack),
+                     title: Text(pack.displayName(lang)),
+-                    subtitle: pack.description.isNotEmpty
+-                        ? Text(pack.description, maxLines: 1, overflow: TextOverflow.ellipsis)
++                    subtitle: (themeDescriptionRu(pack.id) ?? pack.description).isNotEmpty
++                        ? Text(themeDescriptionRu(pack.id) ?? pack.description,
++                            maxLines: 1, overflow: TextOverflow.ellipsis)
+                         : null,
+                     onTap: () => Navigator.of(sheetContext).pop(pack),
+                   ),
+@@ -190,7 +192,7 @@ class _ThemeStudioSheetState extends ConsumerState<ThemeStudioSheet> {
+       final said = studioProblemText(detail);
+       if (said != detail) return said;
+     }
+-    return themeImportProblemText(error, english: AppLocale.isEnglish);
++    return themeImportProblemText(error, english: AppLocale.readsEnglish);
+   }
+ 
+   Future<void> _save() async {
+@@ -220,7 +222,7 @@ class _ThemeStudioSheetState extends ConsumerState<ThemeStudioSheet> {
+ 
+   @override
+   Widget build(BuildContext context) {
+-    final english = AppLocale.isEnglish;
++    final english = AppLocale.readsEnglish;
+     final savedFonts = ref.watch(themeLoadedFontsProvider(widget.initial?.id)).value ?? const <String, String>{};
+     if (_resolved == null || !identical(savedFonts, _savedFonts)) {
+       _savedFonts = savedFonts;
+@@ -378,7 +380,7 @@ class _PreviewDock extends StatelessWidget {
+ 
+   @override
+   Widget build(BuildContext context) {
+-    final english = AppLocale.isEnglish;
++    final english = AppLocale.readsEnglish;
+     final screen = MediaQuery.sizeOf(context).height - MediaQuery.viewPaddingOf(context).top;
+     final room = screen - MediaQuery.viewInsetsOf(context).bottom - _reserved;
+     if (room < _least) return const SizedBox(height: 4);
+diff --git a/app/lib/ui/theme/accent.dart b/app/lib/ui/theme/accent.dart
+index 4223892..654885f 100644
+--- a/app/lib/ui/theme/accent.dart
++++ b/app/lib/ui/theme/accent.dart
+@@ -274,7 +274,7 @@ class AppAccent {
+ 
+   /// 由 [ThemePack] 构造配色:支持细粒度主色、气泡色、光晕与中性色相覆盖。
+   factory AppAccent.fromThemePack(ThemePack pack, {String? label}) {
+-    final displayLabel = label ?? pack.displayName(AppLocale.isEnglish ? 'en' : 'zh');
++    final displayLabel = label ?? pack.displayName(AppLocale.current.languageCode);
+     // Keyed on the seeds, not the id: a pack that extends or forks Paper & Ink keeps its hand-tuned tones.
+     if (pack.palette.seed == ThemePack.paper.palette.seed && pack.palette.seedDark == ThemePack.paper.palette.seedDark) {
+       return AppAccent(
 diff --git a/app/lib/ui/theme/theme_style.dart b/app/lib/ui/theme/theme_style.dart
-index 54f2c6e2..d19e6274 100644
+index 54f2c6e..d19e627 100644
 --- a/app/lib/ui/theme/theme_style.dart
 +++ b/app/lib/ui/theme/theme_style.dart
 @@ -76,7 +76,7 @@ class DshThemeStyle extends ThemeExtension<DshThemeStyle> {
@@ -151,3 +330,18 @@ index 54f2c6e2..d19e6274 100644
  
    /// A bundled image, or null for a built-in pack (it has no folder).
    File? assetFile(String? name) {
+diff --git a/app/lib/update/release.dart b/app/lib/update/release.dart
+index 1122000..dcdf9dc 100644
+--- a/app/lib/update/release.dart
++++ b/app/lib/update/release.dart
+@@ -298,7 +298,9 @@ Map<String, String> parseSha256Sums(String text) {
+ /// `### 中文 … ### English …` (the changelog's form); Chinese when there is
+ /// nothing in [language]; the notes as they are when they have no sections.
+ String releaseNotesFor(ReleaseInfo release, String language) {
+-  final lang = language == 'en' ? 'en' : 'zh';
++  // Notes are written in Chinese and English only: every other language,
++  // Russian included, reads the English section.
++  final lang = language == 'zh' ? 'zh' : 'en';
+   final split = release.notesByLocale;
+   if (split[lang]?.trim() case final text? when text.isNotEmpty) return text;
+   if (split['zh']?.trim() case final text? when text.isNotEmpty) return text;

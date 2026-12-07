@@ -1,5 +1,18 @@
+diff --git a/app/lib/phone/phone_channel.dart b/app/lib/phone/phone_channel.dart
+index f1a3bcf..b31a2af 100644
+--- a/app/lib/phone/phone_channel.dart
++++ b/app/lib/phone/phone_channel.dart
+@@ -914,7 +914,7 @@ enum AppRule {
+ 
+ /// Labels for well-known packages, used when the native side sends none:
+ /// the apps' own names in the app language.
+-Map<String, String> get knownAppLabels => AppLocale.isEnglish ? _knownAppLabelsEn : _knownAppLabelsZh;
++Map<String, String> get knownAppLabels => AppLocale.readsEnglish ? _knownAppLabelsEn : _knownAppLabelsZh;
+ 
+ // l10n:keep-begin the apps' Chinese names (what Chinese systems show)
+ const _knownAppLabelsZh = <String, String>{
 diff --git a/app/lib/plugins/seams/adapters/schema_config_adapter.dart b/app/lib/plugins/seams/adapters/schema_config_adapter.dart
-index 78a3d8c9..9856b657 100644
+index 78a3d8c..9856b65 100644
 --- a/app/lib/plugins/seams/adapters/schema_config_adapter.dart
 +++ b/app/lib/plugins/seams/adapters/schema_config_adapter.dart
 @@ -20,6 +20,7 @@ import '../seat_models.dart';
@@ -19,8 +32,21 @@ index 78a3d8c9..9856b657 100644
                ),
              ),
          ],
+diff --git a/app/lib/state/ask_ai.dart b/app/lib/state/ask_ai.dart
+index 4365d14..873b150 100644
+--- a/app/lib/state/ask_ai.dart
++++ b/app/lib/state/ask_ai.dart
+@@ -142,7 +142,7 @@ Future<ComposeRequest> askAiQuestionRequest(
+     case GuideRoute.attachment:
+       final String page;
+       try {
+-        page = await read(guidePageAsset(guidePage, english: english ?? AppLocale.isEnglish));
++        page = await read(guidePageAsset(guidePage, english: english ?? AppLocale.readsEnglish));
+       } catch (_) {
+         return fallback;
+       }
 diff --git a/app/lib/state/plugins_state.dart b/app/lib/state/plugins_state.dart
-index 4218f22b..4ca9ff22 100644
+index 4218f22..4ca9ff2 100644
 --- a/app/lib/state/plugins_state.dart
 +++ b/app/lib/state/plugins_state.dart
 @@ -18,6 +18,7 @@ import 'android_features.dart';
@@ -32,19 +58,36 @@ index 4218f22b..4ca9ff22 100644
  export 'market_sidecar.dart';
  import 'read_list_cache.dart';
 diff --git a/app/lib/ui/bots/bot_format.dart b/app/lib/ui/bots/bot_format.dart
-index 00d44acf..fcc26c80 100644
+index 00d44ac..53f4673 100644
 --- a/app/lib/ui/bots/bot_format.dart
 +++ b/app/lib/ui/bots/bot_format.dart
-@@ -53,6 +53,7 @@ String shortTime(DateTime? time, {DateTime? now}) {
+@@ -52,7 +52,10 @@ String shortTime(DateTime? time, {DateTime? now}) {
+ 
  /// `12345` → `1.2 万`, `980` → `980`.
  String compactCount(int value) {
-   if (AppLocale.isEnglish) return NumberFormat.compact(locale: 'en').format(value);
+-  if (AppLocale.isEnglish) return NumberFormat.compact(locale: 'en').format(value);
++  // Russian has its own compact forms (1,2 тыс.), so it goes before the
++  // "anything but Chinese reads English" branch.
 +  if (AppLocale.isRussian) return NumberFormat.compact(locale: 'ru').format(value);
++  if (AppLocale.readsEnglish) return NumberFormat.compact(locale: 'en').format(value);
    if (value >= 100000000) return appL10n.botsCountHundredMillion((value / 100000000).toStringAsFixed(1));
    if (value >= 10000) return appL10n.botsCountTenThousand((value / 10000).toStringAsFixed(value >= 100000 ? 0 : 1));
    return '$value';
+diff --git a/app/lib/ui/chat/dsh_ui/dsh_ui_model.dart b/app/lib/ui/chat/dsh_ui/dsh_ui_model.dart
+index 817bf7b..64738c0 100644
+--- a/app/lib/ui/chat/dsh_ui/dsh_ui_model.dart
++++ b/app/lib/ui/chat/dsh_ui/dsh_ui_model.dart
+@@ -1308,7 +1308,7 @@ String formatDshUiCompact(double value) {
+   if (!value.isFinite) return '—';
+   final abs = value.abs();
+   if (abs >= 1e16) return value.toStringAsExponential(0);
+-  if (AppLocale.isEnglish) {
++  if (AppLocale.readsEnglish) {
+     if (abs >= 1e9) {
+       return appL10n.viewUiHundredMillion(formatDshUiNumber(value / 1e9));
+     }
 diff --git a/app/lib/ui/chat/empty_state.dart b/app/lib/ui/chat/empty_state.dart
-index 09a43eb1..bd980039 100644
+index 09a43eb..bd98003 100644
 --- a/app/lib/ui/chat/empty_state.dart
 +++ b/app/lib/ui/chat/empty_state.dart
 @@ -385,7 +385,7 @@ class ChatEmptyState extends StatelessWidget {
@@ -56,8 +99,24 @@ index 09a43eb1..bd980039 100644
                      child: _suggestionsBlock(order, tipList, editorial),
                    ),
                  )
+diff --git a/app/lib/ui/chat/tool_view.dart b/app/lib/ui/chat/tool_view.dart
+index 2b7f7bb..40cc811 100644
+--- a/app/lib/ui/chat/tool_view.dart
++++ b/app/lib/ui/chat/tool_view.dart
+@@ -544,9 +544,9 @@ extension PhoneResultText on DshPhoneResult {
+       'unsupported' => appL10n.systemActionsResultUnsupported,
+       'not_foreground' => appL10n.systemActionsResultOffScreen,
+       'native_unavailable' || 'owner_retired' || 'closed' => appL10n.systemActionsResultUnavailable,
+-      'reminder_refused' when AppLocale.isEnglish => appL10n.harmonyReminderRefused,
++      'reminder_refused' when AppLocale.readsEnglish => appL10n.harmonyReminderRefused,
+       // The native side's own reason says which part of it; it only has Chinese.
+-      _ => AppLocale.isEnglish ? appL10n.systemActionsResultNotRun : message,
++      _ => AppLocale.readsEnglish ? appL10n.systemActionsResultNotRun : message,
+     },
+   };
+ }
 diff --git a/app/lib/ui/engine_settings/namespace_copy.dart b/app/lib/ui/engine_settings/namespace_copy.dart
-index 3858df61..9b142ff5 100644
+index 3858df6..9b142ff 100644
 --- a/app/lib/ui/engine_settings/namespace_copy.dart
 +++ b/app/lib/ui/engine_settings/namespace_copy.dart
 @@ -14,7 +14,7 @@ import 'plugin_namespace_copy_zh.dart';
@@ -79,7 +138,7 @@ index 3858df61..9b142ff5 100644
      'maxDepth': FieldCopy(
        label: appL10n.engineSubagentMaxDepth,
 diff --git a/app/lib/ui/features/feature_catalog.dart b/app/lib/ui/features/feature_catalog.dart
-index e3c3ae26..bda095f7 100644
+index e3c3ae2..bda095f 100644
 --- a/app/lib/ui/features/feature_catalog.dart
 +++ b/app/lib/ui/features/feature_catalog.dart
 @@ -38,6 +38,7 @@ import '../terminal/terminal_page.dart';
@@ -100,7 +159,7 @@ index e3c3ae26..bda095f7 100644
    final native = inventory?.nativePanel(o.package, o.cell);
    final page = SeatRequest(slot: Slots.main, placement: SeatPlacement.page, package: o.package, cell: o.cell);
 diff --git a/app/lib/ui/pets/pet_picker.dart b/app/lib/ui/pets/pet_picker.dart
-index 06543e2f..bf367bac 100644
+index 06543e2..bf367ba 100644
 --- a/app/lib/ui/pets/pet_picker.dart
 +++ b/app/lib/ui/pets/pet_picker.dart
 @@ -288,7 +288,7 @@ class _Option extends ConsumerWidget {
@@ -113,7 +172,7 @@ index 06543e2f..bf367bac 100644
        selected: selected,
        inMutuallyExclusiveGroup: true,
 diff --git a/app/lib/ui/pets/pet_settings_page.dart b/app/lib/ui/pets/pet_settings_page.dart
-index bc547d73..2d293a99 100644
+index bc547d7..2d293a9 100644
 --- a/app/lib/ui/pets/pet_settings_page.dart
 +++ b/app/lib/ui/pets/pet_settings_page.dart
 @@ -39,7 +39,7 @@ class PetEntryTile extends ConsumerWidget {
@@ -126,7 +185,7 @@ index bc547d73..2d293a99 100644
        icon: AppIcons.pet,
        tint: tint,
 diff --git a/app/lib/ui/plugins/installed_tab.dart b/app/lib/ui/plugins/installed_tab.dart
-index 4bbe6070..e11b604e 100644
+index 4bbe607..e11b604 100644
 --- a/app/lib/ui/plugins/installed_tab.dart
 +++ b/app/lib/ui/plugins/installed_tab.dart
 @@ -16,6 +16,7 @@ import '../features/feature_kit.dart';
@@ -156,7 +215,7 @@ index 4bbe6070..e11b604e 100644
      return Semantics(
        button: !readOnly,
 diff --git a/app/lib/ui/plugins/market_tab.dart b/app/lib/ui/plugins/market_tab.dart
-index 7718ab7f..490ce0c2 100644
+index 7718ab7..490ce0c 100644
 --- a/app/lib/ui/plugins/market_tab.dart
 +++ b/app/lib/ui/plugins/market_tab.dart
 @@ -342,8 +342,8 @@ class MarketCard extends ConsumerWidget {
@@ -171,7 +230,7 @@ index 7718ab7f..490ce0c2 100644
      final line = failed != null ? l10n.pluginsFailureDetails(failed.title) : [?plugin.author, ?description].join(' · ');
      final badges = [
 diff --git a/app/lib/ui/plugins/native/chat_plugins_sheet.dart b/app/lib/ui/plugins/native/chat_plugins_sheet.dart
-index 0056384b..8b96ca22 100644
+index 0056384..8b96ca2 100644
 --- a/app/lib/ui/plugins/native/chat_plugins_sheet.dart
 +++ b/app/lib/ui/plugins/native/chat_plugins_sheet.dart
 @@ -37,6 +37,7 @@ import '../plugin_detail_sheet.dart' show showBundleSheet;
@@ -201,7 +260,7 @@ index 0056384b..8b96ca22 100644
                    onTap: () => unawaited(showBundleSheet(context, bundle)),
                  ),
 diff --git a/app/lib/ui/plugins/plugin_actions.dart b/app/lib/ui/plugins/plugin_actions.dart
-index f5b4ea6f..cce31323 100644
+index f5b4ea6..cce3132 100644
 --- a/app/lib/ui/plugins/plugin_actions.dart
 +++ b/app/lib/ui/plugins/plugin_actions.dart
 @@ -16,6 +16,7 @@ import 'market_widgets.dart';
@@ -240,7 +299,7 @@ index f5b4ea6f..cce31323 100644
    final ok = await showAppDialog<bool>(
      context: context,
 diff --git a/app/lib/ui/plugins/plugin_detail_sheet.dart b/app/lib/ui/plugins/plugin_detail_sheet.dart
-index 0b3f2ca8..ca512d57 100644
+index 0b3f2ca..ca512d5 100644
 --- a/app/lib/ui/plugins/plugin_detail_sheet.dart
 +++ b/app/lib/ui/plugins/plugin_detail_sheet.dart
 @@ -22,6 +22,7 @@ import '../engine_settings/engine_settings_page.dart';
@@ -290,7 +349,7 @@ index 0b3f2ca8..ca512d57 100644
          child: Text(job?.isActive ?? false ? l10n.hubPluginInstalling : l10n.commonInstall),
        );
 diff --git a/app/lib/ui/plugins/seats/seat_links.dart b/app/lib/ui/plugins/seats/seat_links.dart
-index d4d2bdfe..689e7992 100644
+index d4d2bdf..689e799 100644
 --- a/app/lib/ui/plugins/seats/seat_links.dart
 +++ b/app/lib/ui/plugins/seats/seat_links.dart
 @@ -16,6 +16,7 @@ import '../../engine_settings/schema_form.dart' show SchemaUnsupportedField;
@@ -320,7 +379,7 @@ index d4d2bdfe..689e7992 100644
        icon: config ? AppIcons.configure : AppIcons.plugin,
        title: config ? seatConfigTitle(o, bundle: bundle) : name,
 diff --git a/app/lib/ui/settings/appearance/appearance_page.dart b/app/lib/ui/settings/appearance/appearance_page.dart
-index 9d54f27d..84bd0fd1 100644
+index 9d54f27..84bd0fd 100644
 --- a/app/lib/ui/settings/appearance/appearance_page.dart
 +++ b/app/lib/ui/settings/appearance/appearance_page.dart
 @@ -126,7 +126,7 @@ class AppearancePage extends ConsumerWidget {
@@ -332,8 +391,48 @@ index 9d54f27d..84bd0fd1 100644
              children: const [ThemePacksSection()],
            ),
        ],
+diff --git a/app/lib/ui/settings/appearance/theme_studio_colors.dart b/app/lib/ui/settings/appearance/theme_studio_colors.dart
+index 7ab9587..cef57a1 100644
+--- a/app/lib/ui/settings/appearance/theme_studio_colors.dart
++++ b/app/lib/ui/settings/appearance/theme_studio_colors.dart
+@@ -322,7 +322,7 @@ class _ThemeStudioColorsSheetState extends State<ThemeStudioColorsSheet> {
+ 
+   @override
+   Widget build(BuildContext context) {
+-    final english = AppLocale.isEnglish;
++    final english = AppLocale.readsEnglish;
+     final theme = Theme.of(context);
+     final known = {
+       for (final (_, _, tokens) in _colorGroups)
+@@ -444,7 +444,7 @@ class _ColorRow extends StatelessWidget {
+         children: [
+           Semantics(
+             button: true,
+-            label: AppLocale.isEnglish ? 'Pick $name' : '选择$name',
++            label: AppLocale.readsEnglish ? 'Pick $name' : '选择$name',
+             child: InkResponse(
+               key: ValueKey('theme-color-swatch-$id'),
+               radius: 22,
+@@ -499,7 +499,7 @@ class _ColorRow extends StatelessWidget {
+                 ? null
+                 : IconButton(
+                     key: ValueKey('theme-color-clear-$id'),
+-                    tooltip: AppLocale.isEnglish ? 'Follow the default' : '恢复默认',
++                    tooltip: AppLocale.readsEnglish ? 'Follow the default' : '恢复默认',
+                     icon: Icon(AppIcons.clear, size: 18, color: scheme.onSurfaceVariant),
+                     onPressed: () => onChanged(null),
+                   ),
+@@ -535,7 +535,7 @@ class _ColorPickerState extends State<_ColorPicker> {
+ 
+   @override
+   Widget build(BuildContext context) {
+-    final english = AppLocale.isEnglish;
++    final english = AppLocale.readsEnglish;
+     final theme = Theme.of(context);
+     final color = _color.toColor(alpha: _alpha);
+     final ink = ThemeData.estimateBrightnessForColor(color) == Brightness.dark && _alpha > 0.5
 diff --git a/app/lib/ui/settings/appearance/theme_studio_controller.dart b/app/lib/ui/settings/appearance/theme_studio_controller.dart
-index 59cc8a99..fa26ac39 100644
+index 59cc8a9..93cea28 100644
 --- a/app/lib/ui/settings/appearance/theme_studio_controller.dart
 +++ b/app/lib/ui/settings/appearance/theme_studio_controller.dart
 @@ -34,7 +34,7 @@ enum ThemeImageSlot {
@@ -345,8 +444,35 @@ index 59cc8a99..fa26ac39 100644
  
  Future<({String name, Uint8List bytes})?> _pickBounded(List<String> extensions, int maxBytes) async {
    final picked = await FilePicker.pickFile(type: FileType.custom, allowedExtensions: extensions);
+@@ -158,7 +158,7 @@ class ThemeStudioController extends ChangeNotifier {
+     // A new theme is the user's own: the template's titles, tags and attribution stay behind.
+     return ThemePack(
+       id: id,
+-      name: AppLocale.isEnglish ? '${base.displayName('en')} · Custom' : '${base.name} · 自定义',
++      name: AppLocale.readsEnglish ? '${base.displayName('en')} · Custom' : '${base.name} · 自定义',
+       description: base.description,
+       palette: base.palette,
+       surfaces: base.surfaces,
+@@ -531,7 +531,7 @@ class ThemeStudioController extends ChangeNotifier {
+       final picked = await _pickBounded(const ['png', 'webp', 'gif'], themeImageByteCap);
+       if (picked != null) useImage(slot, picked.bytes);
+     } on ThemeImportException catch (e) {
+-      fail(themeImportProblemText(e, english: AppLocale.isEnglish));
++      fail(themeImportProblemText(e, english: AppLocale.readsEnglish));
+     } on Object {
+       fail(_t('读取图片失败。', 'Could not read the image.'));
+     }
+@@ -588,7 +588,7 @@ class ThemeStudioController extends ChangeNotifier {
+       final picked = await _pickBounded(const ['ttf', 'otf'], themeFontByteCap);
+       if (picked != null) await useFont(role, picked.name, picked.bytes);
+     } on ThemeImportException catch (e) {
+-      fail(themeImportProblemText(e, english: AppLocale.isEnglish));
++      fail(themeImportProblemText(e, english: AppLocale.readsEnglish));
+     } on Object {
+       fail(_t('读取字体失败。', 'Could not read the font.'));
+     }
 diff --git a/app/lib/ui/settings/appearance/theme_studio_controls.dart b/app/lib/ui/settings/appearance/theme_studio_controls.dart
-index 2e927b6a..84008358 100644
+index 2e927b6..8400835 100644
 --- a/app/lib/ui/settings/appearance/theme_studio_controls.dart
 +++ b/app/lib/ui/settings/appearance/theme_studio_controls.dart
 @@ -13,7 +13,7 @@ import '../../common/expand_reveal.dart';
@@ -358,8 +484,145 @@ index 2e927b6a..84008358 100644
  
  /// One titled group: [basics] always show, [more] sits behind a fold at the bottom.
  class StudioGroup extends StatelessWidget {
+diff --git a/app/lib/ui/settings/appearance/theme_studio_json.dart b/app/lib/ui/settings/appearance/theme_studio_json.dart
+index 5a517ba..d4e6e9f 100644
+--- a/app/lib/ui/settings/appearance/theme_studio_json.dart
++++ b/app/lib/ui/settings/appearance/theme_studio_json.dart
+@@ -49,7 +49,7 @@ class _ThemeStudioJsonSheetState extends State<ThemeStudioJsonSheet> with FieldP
+   }
+ 
+   void _check(String text) {
+-    final english = AppLocale.isEnglish;
++    final english = AppLocale.readsEnglish;
+     _note = null;
+     _parsed = null;
+     _errorAt = null;
+@@ -88,7 +88,7 @@ class _ThemeStudioJsonSheetState extends State<ThemeStudioJsonSheet> with FieldP
+ 
+   Future<void> _copy() async {
+     await Clipboard.setData(ClipboardData(text: _text.text));
+-    if (mounted) setState(() => _note = AppLocale.isEnglish ? 'Copied.' : '已复制。');
++    if (mounted) setState(() => _note = AppLocale.readsEnglish ? 'Copied.' : '已复制。');
+   }
+ 
+   Future<void> _paste() async {
+@@ -111,7 +111,7 @@ class _ThemeStudioJsonSheetState extends State<ThemeStudioJsonSheet> with FieldP
+ 
+   @override
+   Widget build(BuildContext context) {
+-    final english = AppLocale.isEnglish;
++    final english = AppLocale.readsEnglish;
+     final theme = Theme.of(context);
+     final scheme = theme.colorScheme;
+     final c = widget.controller;
+diff --git a/app/lib/ui/settings/appearance/theme_studio_preview.dart b/app/lib/ui/settings/appearance/theme_studio_preview.dart
+index 239c90b..64ddead 100644
+--- a/app/lib/ui/settings/appearance/theme_studio_preview.dart
++++ b/app/lib/ui/settings/appearance/theme_studio_preview.dart
+@@ -69,7 +69,7 @@ class ThemeStudioPreview extends StatefulWidget {
+ 
+ class _ThemeStudioPreviewState extends State<ThemeStudioPreview> {
+   final _idle = TextEditingController();
+-  late final _draft = TextEditingController(text: AppLocale.isEnglish ? 'Tidy up this folder' : '帮我整理一下这个文件夹');
++  late final _draft = TextEditingController(text: AppLocale.readsEnglish ? 'Tidy up this folder' : '帮我整理一下这个文件夹');
+ 
+   /// Built once per theme and page: the studio around it rebuilds on every slider tick.
+   Widget? _built;
+@@ -112,7 +112,7 @@ class _ThemeStudioPreviewState extends State<ThemeStudioPreview> {
+             child: Column(
+               crossAxisAlignment: CrossAxisAlignment.stretch,
+               children: [
+-                _Header(title: chat ? studioPreviewTitle : (AppLocale.isEnglish ? 'New chat' : '新对话')),
++                _Header(title: chat ? studioPreviewTitle : (AppLocale.readsEnglish ? 'New chat' : '新对话')),
+                 Expanded(
+                   // Large type or wide gaps: the middle shrinks rather than run under the composer.
+                   child: FittedBox(
+@@ -161,7 +161,7 @@ class _ThemeStudioPreviewState extends State<ThemeStudioPreview> {
+           aspectRatio: ThemeStudioPreview.canvas.aspectRatio,
+           child: Semantics(
+             image: true,
+-            label: AppLocale.isEnglish ? 'Theme preview' : '主题预览',
++            label: AppLocale.readsEnglish ? 'Theme preview' : '主题预览',
+             child: DecoratedBox(
+               position: DecorationPosition.foreground,
+               decoration: BoxDecoration(
+@@ -191,7 +191,7 @@ class _ThemeStudioPreviewState extends State<ThemeStudioPreview> {
+   }
+ }
+ 
+-String get studioPreviewTitle => AppLocale.isEnglish ? 'Live preview' : '实时预览';
++String get studioPreviewTitle => AppLocale.readsEnglish ? 'Live preview' : '实时预览';
+ 
+ /// The end of one turn and the start of the next, with the pack's mark between them.
+ class _Conversation extends StatelessWidget {
+@@ -199,7 +199,7 @@ class _Conversation extends StatelessWidget {
+ 
+   @override
+   Widget build(BuildContext context) {
+-    final english = AppLocale.isEnglish;
++    final english = AppLocale.readsEnglish;
+     final style = DshThemeStyle.of(context);
+     final shapes = style.shapes;
+     final gutter = shapes.gutter;
+diff --git a/app/lib/ui/settings/appearance/theme_studio_problems.dart b/app/lib/ui/settings/appearance/theme_studio_problems.dart
+index 738feb5..1f55a9d 100644
+--- a/app/lib/ui/settings/appearance/theme_studio_problems.dart
++++ b/app/lib/ui/settings/appearance/theme_studio_problems.dart
+@@ -121,7 +121,7 @@ String _plain(String number) => number.replaceFirst(RegExp(r'\.0$'), '');
+ /// [message] from the pack parser, said the way the studio's controls are labelled. A message in a form this
+ /// does not know comes back as it was.
+ String studioProblemText(String message) {
+-  final english = AppLocale.isEnglish;
++  final english = AppLocale.readsEnglish;
+   final unknown = RegExp(r'^Unknown theme\.json field: (.+)$').firstMatch(message);
+   if (unknown != null) {
+     return english ? 'There is no field called "${unknown[1]}".' : '不认识「${unknown[1]}」这一项。';
+diff --git a/app/lib/ui/settings/media/media_service_detail_page.dart b/app/lib/ui/settings/media/media_service_detail_page.dart
+index 449fefc..b05a0ee 100644
+--- a/app/lib/ui/settings/media/media_service_detail_page.dart
++++ b/app/lib/ui/settings/media/media_service_detail_page.dart
+@@ -46,7 +46,7 @@ class MediaServiceDetailPage extends ConsumerWidget {
+     final service = settings == null
+         ? null
+         : mediaServiceById(mediaServicesOf(settings.valueOf(FieldRef(ns, const ['services']))), serviceId);
+-    final title = service == null ? serviceId : mediaServiceTitle(service, presets, english: AppLocale.isEnglish);
++    final title = service == null ? serviceId : mediaServiceTitle(service, presets, english: AppLocale.readsEnglish);
+     return EngineFormScaffold(
+       title: title,
+       namespaces: [ns],
+@@ -79,7 +79,7 @@ class _MediaServiceDetailBody extends ConsumerWidget {
+     }
+     final presets = mediaPresetsOf(view);
+     final preset = mediaPresetForService(presets, service);
+-    final english = AppLocale.isEnglish;
++    final english = AppLocale.readsEnglish;
+     final title = mediaServiceTitle(service, presets, english: english);
+     final catalog = ref.watch(mediaCatalogProvider);
+     final catalogNote = mediaCatalogNote(catalog, l10n);
+diff --git a/app/lib/ui/settings/media/media_settings_home.dart b/app/lib/ui/settings/media/media_settings_home.dart
+index 3a1d5b1..6781cdc 100644
+--- a/app/lib/ui/settings/media/media_settings_home.dart
++++ b/app/lib/ui/settings/media/media_settings_home.dart
+@@ -197,7 +197,7 @@ class MediaSettingsHome extends ConsumerWidget {
+       final keySet = settings.credentials[service.keyRef]?.configured == true;
+       final summary = mediaServiceModelsSummary(service, catalog);
+       return EngineFieldRow(
+-        title: mediaServiceTitle(service, presets, english: AppLocale.isEnglish),
++        title: mediaServiceTitle(service, presets, english: AppLocale.readsEnglish),
+         subtitle: keySet ? summary : '$summary · ${l10n.mediaSettingsKeyMissing}',
+         trailing: Switch.adaptive(
+           value: service.enabled,
+@@ -231,7 +231,7 @@ class MediaSettingsHome extends ConsumerWidget {
+               showChoiceSheet(
+                 context,
+                 title: l10n.mediaSettingsAddService,
+-                options: [for (final (preset, _) in addable) (preset, preset.title(AppLocale.isEnglish))],
++                options: [for (final (preset, _) in addable) (preset, preset.title(AppLocale.readsEnglish))],
+                 selected: null,
+                 onSelect: (value) {
+                   if (value is! MediaPreset) return;
 diff --git a/app/lib/ui/settings/search/settings_search.dart b/app/lib/ui/settings/search/settings_search.dart
-index 78d7f1bb..dcc181da 100644
+index 78d7f1b..dcc181d 100644
 --- a/app/lib/ui/settings/search/settings_search.dart
 +++ b/app/lib/ui/settings/search/settings_search.dart
 @@ -118,6 +118,7 @@ List<SearchHit> searchSettings(
@@ -405,7 +668,7 @@ index 78d7f1bb..dcc181da 100644
          ));
        }
 diff --git a/app/lib/ui/settings/search/settings_search_page.dart b/app/lib/ui/settings/search/settings_search_page.dart
-index 9f45ae88..16a63ead 100644
+index 9f45ae8..16a63ea 100644
 --- a/app/lib/ui/settings/search/settings_search_page.dart
 +++ b/app/lib/ui/settings/search/settings_search_page.dart
 @@ -256,6 +256,7 @@ final _searchIndexProvider = Provider.autoDispose.family<SettingsSearchIndex, _I
@@ -416,3 +679,29 @@ index 9f45ae88..16a63ead 100644
      androidFeatures: key.androidFeatures,
      ios: ref.watch(operatingSystemProvider) == 'ios',
    ),
+diff --git a/app/lib/ui/workshop/workshop_browse.dart b/app/lib/ui/workshop/workshop_browse.dart
+index 906bcb2..3837ea5 100644
+--- a/app/lib/ui/workshop/workshop_browse.dart
++++ b/app/lib/ui/workshop/workshop_browse.dart
+@@ -114,7 +114,7 @@ class _WorkshopBrowseSliverState extends ConsumerState<WorkshopBrowseSliver> {
+                   (WorkshopKindFilter.all, l10n.workshopKindAll),
+                   (WorkshopKindFilter.pet, l10n.workshopKindPet),
+                   (WorkshopKindFilter.companion, l10n.workshopKindCompanion),
+-                  (WorkshopKindFilter.theme, AppLocale.isEnglish ? 'Themes' : '主题包'),
++                  (WorkshopKindFilter.theme, AppLocale.readsEnglish ? 'Themes' : '主题包'),
+                 ])
+                   Padding(
+                     padding: const EdgeInsets.only(right: 8),
+diff --git a/app/lib/ui/workshop/workshop_text.dart b/app/lib/ui/workshop/workshop_text.dart
+index 855781d..b536a6f 100644
+--- a/app/lib/ui/workshop/workshop_text.dart
++++ b/app/lib/ui/workshop/workshop_text.dart
+@@ -80,7 +80,7 @@ String workshopTitleOf(WorkshopMetadata metadata, String languageCode) {
+ String workshopKindText(L10n l10n, String kind) => switch (kind) {
+   'pet' => l10n.workshopKindPet,
+   'companion' => l10n.workshopKindCompanion,
+-  'theme' => AppLocale.isEnglish ? 'Theme' : '主题包',
++  'theme' => AppLocale.readsEnglish ? 'Theme' : '主题包',
+   _ => kind,
+ };
+ 
