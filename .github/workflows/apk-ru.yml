@@ -20,7 +20,7 @@ on:
         options: [side, full]
         default: side
   push:
-    branches: [main, overlay-v1]
+    branches: [main, overlay]
     tags: ['ru-v*']
 
 permissions:
