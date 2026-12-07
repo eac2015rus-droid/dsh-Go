@@ -1,0 +1,39 @@
+diff --git a/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/runtime/L2sMigration.kt b/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/runtime/L2sMigration.kt
+index e8919dd0..c8063226 100644
+--- a/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/runtime/L2sMigration.kt
++++ b/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/runtime/L2sMigration.kt
+@@ -15,7 +15,7 @@ import java.security.SecureRandom
+ 
+ /**
+  * Turns PRoot's fake hard links into real files, so an install that ran under
+- * PRoot can launch directly. PRoot's --link2symlink (Termux 5.1.107.102, with
++ * PRoot can launch directly. PRoot's --link2symlink (Termux 5.1.107.x, with
+  * PROOT_L2S_DIR={ROOTFS}/root/.l2s) moves a file that gets a second name into
+  * that store as `.l2s.<name><NNNN>.<MMMM>`, MMMM being its link count, and
+  * leaves symlinks with host-absolute targets: the intermediate
+diff --git a/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/runtime/ProotTempFiles.kt b/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/runtime/ProotTempFiles.kt
+index 78baa8a6..bea623e1 100644
+--- a/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/runtime/ProotTempFiles.kt
++++ b/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/runtime/ProotTempFiles.kt
+@@ -11,7 +11,7 @@ import java.nio.file.SecureDirectoryStream
+ import java.nio.file.attribute.BasicFileAttributeView
+ import java.nio.file.attribute.BasicFileAttributes
+ 
+-/** PRoot 5.1.107.102 names its private glue directory with the tracer's getpid(). */
++/** PRoot (Termux 5.1.107.x) names its private glue directory with the tracer's getpid(). */
+ internal object ProotTempFiles {
+     private val NAME = Regex("proot-([1-9][0-9]*)-[A-Za-z0-9]{6}")
+ 
+diff --git a/docs/maintenance/tawcroot-bind-oracle-contract.md b/docs/maintenance/tawcroot-bind-oracle-contract.md
+index e9b17a61..eab62578 100644
+--- a/docs/maintenance/tawcroot-bind-oracle-contract.md
++++ b/docs/maintenance/tawcroot-bind-oracle-contract.md
+@@ -4,7 +4,7 @@
+ 
+ 已授权的手机存储绑定在 `/sdcard`，`/root/手机存储` 是指向它的符号链接，rootfs 同名 `/sdcard` 下还留有不可搜索的占位目录时，经快捷链接打开子目录会在 tawcroot 的预先解链阶段得到 EACCES，直达 `/sdcard` 的路径却能读。
+ 
+-PRoot 5.1.107.102 的 `build_glue()` 会用模式 000 创建最终绑定点，正常退出时由析构清除；异常终止留下的占位目录是具体的生产来源。不能据此认定所有新安装都会失败，或认定问题发生在 Android FUSE。
++PRoot 5.1.107.x 的 `build_glue()` 会用模式 000 创建最终绑定点，正常退出时由析构清除；异常终止留下的占位目录是具体的生产来源。不能据此认定所有新安装都会失败，或认定问题发生在 Android FUSE。
+ 
+ ## 本地覆片
+ 

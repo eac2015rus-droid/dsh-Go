@@ -1,0 +1,121 @@
+diff --git a/app/android/app/src/test/kotlin/io/github/ccch1mneyyy/dsh_app/icons/LauncherManifestTest.kt b/app/android/app/src/test/kotlin/io/github/ccch1mneyyy/dsh_app/icons/LauncherManifestTest.kt
+index d70a3874..a3d0d39a 100644
+--- a/app/android/app/src/test/kotlin/io/github/ccch1mneyyy/dsh_app/icons/LauncherManifestTest.kt
++++ b/app/android/app/src/test/kotlin/io/github/ccch1mneyyy/dsh_app/icons/LauncherManifestTest.kt
+@@ -58,12 +58,12 @@ class LauncherManifestTest {
+ 
+     @Test fun thePhoneShowsTheAppAsDshGo() {
+         val app = manifest().children("application").single()
+-        // The name comes from build.gradle.kts: DSH Go, DSH Go 测试 (--side), or DSH Run (--run).
++        // The name comes from build.gradle.kts: DSH Go, DSH Go RU (--side), or DSH Run (--run).
+         assertEquals("\${appLabel}", app.getAttribute("android:label"))
+         val gradle = File("build.gradle.kts").readText()
+         assertTrue(gradle.contains("manifestPlaceholders[\"appLabel\"] = when {"))
+         assertTrue(gradle.contains("runBuild -> \"DSH Run\""))
+-        assertTrue(gradle.contains("sideBuild -> \"DSH Go 测试\""))
++        assertTrue(gradle.contains("sideBuild -> \"DSH Go RU\""))
+         assertTrue(gradle.contains("else -> \"DSH Go\""))
+         // Notification titles say the same name.
+         assertEquals("DSH Go", AppStrings.APP_NAME)
+diff --git a/app/android/app/src/test/kotlin/io/github/ccch1mneyyy/dsh_app/phone/a11y/OverlayModelTest.kt b/app/android/app/src/test/kotlin/io/github/ccch1mneyyy/dsh_app/phone/a11y/OverlayModelTest.kt
+index ec70225e..54ff2c6a 100644
+--- a/app/android/app/src/test/kotlin/io/github/ccch1mneyyy/dsh_app/phone/a11y/OverlayModelTest.kt
++++ b/app/android/app/src/test/kotlin/io/github/ccch1mneyyy/dsh_app/phone/a11y/OverlayModelTest.kt
+@@ -11,9 +11,10 @@ import io.github.ccch1mneyyy.dsh_app.pet.Side
+ import io.github.ccch1mneyyy.dsh_app.pet.SafeArea
+ 
+ class OverlayModelTest {
+-    // The core's own formats (values-zh/i18n_strings.xml, values/i18n_strings.xml).
++    // The core's own formats (values-zh, values and values-ru i18n_strings.xml).
+     private val zh = StatusLines("免确认 · %1\$s", "DSH 正在操作 · %1\$s")
+     private val en = StatusLines("No approval needed · %1\$s", "DSH is acting · %1\$s")
++    private val ru = StatusLines("Подтверждение не нужно · %1\$s", "DSH действует · %1\$s")
+ 
+     // ---- 状态行：胶囊只说正在做的事 ------------------------------------------------------------------
+ 
+@@ -23,6 +24,11 @@ class OverlayModelTest {
+         // Keys come through the same prefix (phone_status_press).
+         assertEquals("按返回", zh.parse("DSH 正在操作 · 按返回").text)
+         assertEquals(StatusLine("Tap “Send”", waived = true, acting = true), en.parse("No approval needed · DSH is acting · Tap “Send”"))
++        // Russian prefixes are just as long, and the step text keeps its quotes.
++        assertEquals(
++            StatusLine("Нажать «Отправить»", waived = true, acting = true),
++            ru.parse("Подтверждение не нужно · DSH действует · Нажать «Отправить»"),
++        )
+     }
+ 
+     @Test fun readingTheScreenStaysAsItIsAndIsNotAStep() {
+diff --git a/app/android/app/src/test/kotlin/io/github/ccch1mneyyy/dsh_app/runtime/L2sMigrationTest.kt b/app/android/app/src/test/kotlin/io/github/ccch1mneyyy/dsh_app/runtime/L2sMigrationTest.kt
+index ed9bba1e..42194ae9 100644
+--- a/app/android/app/src/test/kotlin/io/github/ccch1mneyyy/dsh_app/runtime/L2sMigrationTest.kt
++++ b/app/android/app/src/test/kotlin/io/github/ccch1mneyyy/dsh_app/runtime/L2sMigrationTest.kt
+@@ -12,7 +12,7 @@ import org.junit.Assert.*
+ import org.junit.Test
+ 
+ /**
+- * Fixtures are built the way PRoot 5.1.107.102's link2symlink builds them
++ * Fixtures are built the way PRoot 5.1.107.x's link2symlink builds them
+  * (src/extension/link2symlink/link2symlink.c, move_and_symlink_path and
+  * decrement_link_count), matching what an emulator install showed: a name's
+  * symlink and the intermediate both hold host-absolute paths into the store.
+diff --git a/app/test/l10n/app_locale_test.dart b/app/test/l10n/app_locale_test.dart
+index a2b1abd2..37dc28c5 100644
+--- a/app/test/l10n/app_locale_test.dart
++++ b/app/test/l10n/app_locale_test.dart
+@@ -26,7 +26,13 @@ void main() {
+       }
+     });
+ 
+-    test('the first Chinese or English system language decides; others are English', () {
++    test('a Russian system language is Russian', () {
++      expect(AppLocale.resolve(null, const [Locale('ru', 'RU')]), AppLocale.ru);
++      expect(AppLocale.resolve(null, const [Locale('ja'), Locale('ru')]), AppLocale.ru);
++      expect(AppLocale.resolve(AppLocale.ru, const [Locale('zh')]), AppLocale.ru);
++    });
++
++    test('the first Chinese, English or Russian system language decides; others are English', () {
+       expect(AppLocale.resolve(null, const [Locale('ja'), Locale('zh')]), AppLocale.zhCN);
+       expect(AppLocale.resolve(null, const [Locale('fr'), Locale('en')]), AppLocale.en);
+       expect(AppLocale.resolve(null, const [Locale('ja')]), AppLocale.en);
+@@ -41,6 +47,10 @@ void main() {
+     expect(appL10n.commonItemCount(1), '1 item');
+     expect(appL10n.commonItemCount(3), '3 items');
+     expect(appL10n.monthDay(DateTime(2026, 3, 5)), 'Mar 5');
++    AppLocale.use(AppLocale.ru);
++    expect(appL10n.commonCancel, 'Отмена');
++    expect(appL10n.commonItemCount(3), '3 элемента');
++    expect(appL10n.commonItemCount(5), '5 элементов');
+     AppLocale.use(const Locale('zh'));
+     expect(AppLocale.current, AppLocale.zhCN);
+     expect(appL10n.monthDay(DateTime(2026, 3, 5)), '3月5日');
+diff --git a/app/test/themes/theme_pack_test.dart b/app/test/themes/theme_pack_test.dart
+index d32fc5ab..bd70bf66 100644
+--- a/app/test/themes/theme_pack_test.dart
++++ b/app/test/themes/theme_pack_test.dart
+@@ -238,14 +238,23 @@ void main() {
+     expect(() => ThemePack.parse(seamManifest({'extends': 'not-a-built-in'})), throwsFormatException);
+   });
+ 
+-  test('localized text prefers the matching language and falls back to the other', () {
++  test('localized text prefers the matching language, then English, then Chinese', () {
+     const both = ThemeLocalizedText(zh: '你好', en: 'Hello');
+     expect(both.resolve('en'), 'Hello');
+     expect(both.resolve('zh'), '你好');
+-    expect(both.resolve('ja'), '你好');
+-    expect(both.resolve(null), '你好');
++    // Languages the packs are not written in read English, never Chinese.
++    expect(both.resolve('ja'), 'Hello');
++    expect(both.resolve(null), 'Hello');
+     expect(const ThemeLocalizedText(zh: '你好').resolve('en'), '你好');
+     expect(const ThemeLocalizedText(en: 'Hello').resolve('zh'), 'Hello');
++
++    const russian = ThemeLocalizedText(zh: '你好', en: 'Hello', ru: 'Привет');
++    expect(russian.resolve('ru'), 'Привет');
++    expect(russian.resolve('en'), 'Hello');
++    expect(russian.resolve('zh'), '你好');
++    // A pack written before Russian existed reads English in a Russian app.
++    expect(both.resolve('ru'), 'Hello');
++    expect(const ThemeLocalizedText(zh: '你好').resolve('ru'), '你好');
+   });
+ 
+   test('validator accepts WebP and GIF images only when the header matches the extension', () {

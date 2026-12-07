@@ -1,0 +1,6 @@
+{
+  "phoneStartupFailureStopping": "Запуск не удался; останавливаемся",
+  "phoneStartupFailureStoppingDetail": "Запуск не удался; останавливаемся. {reason}",
+  "phoneStartupTokenTimeout": "Время ожидания запуска истекло: за 180 секунд не пришёл токен запуска. Проверьте журналы.",
+  "phoneStartupPortNotReady": "Токен запуска пришёл, но порт локальной службы так и не стал готов. Проверьте журналы."
+}

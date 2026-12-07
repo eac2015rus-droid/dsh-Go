@@ -1,0 +1,63 @@
+diff --git a/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/i18n/AppStrings.kt b/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/i18n/AppStrings.kt
+index f98f675f..b9365e21 100644
+--- a/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/i18n/AppStrings.kt
++++ b/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/i18n/AppStrings.kt
+@@ -26,14 +26,16 @@ object AppStrings {
+ 
+     @Volatile private var cache: Pair<String, Context>? = null
+ 
+-    /** `zh`, `en`, or null to follow the system. */
++    /** `zh`, `en`, `ru`, or null to follow the system. */
+     fun language(ctx: Context): String? =
+         (ctx.applicationContext ?: ctx)
+             .getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+             .getString(KEY, null)
+-            ?.takeIf { it == "zh" || it == "en" }
++            ?.takeIf { it == "zh" || it == "en" || it == "ru" }
+ 
+-    /** True when native text comes out in English. */
++    /** True when the non-Chinese branch applies: English copy, English separators and
++     *  English prompt templates. Russian takes this branch too, because the strings
++     *  themselves come from `values-ru/` and only the assets have no Russian. */
+     fun isEnglish(ctx: Context): Boolean =
+         context(ctx).resources.configuration.locales[0].language != "zh"
+ 
+@@ -42,7 +44,11 @@ object AppStrings {
+         val app = ctx.applicationContext ?: ctx
+         val lang = language(app) ?: return app
+         cache?.let { (l, c) -> if (l == lang) return c }
+-        val locale = if (lang == "zh") Locale.SIMPLIFIED_CHINESE else Locale.ENGLISH
++        val locale = when (lang) {
++            "zh" -> Locale.SIMPLIFIED_CHINESE
++            "ru" -> Locale.forLanguageTag("ru")
++            else -> Locale.ENGLISH
++        }
+         val config = Configuration(app.resources.configuration).apply { setLocale(locale) }
+         return app.createConfigurationContext(config).also { cache = lang to it }
+     }
+diff --git a/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/pet/PetOverlay.kt b/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/pet/PetOverlay.kt
+index 0073fc08..492370c3 100644
+--- a/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/pet/PetOverlay.kt
++++ b/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/pet/PetOverlay.kt
+@@ -440,10 +440,19 @@ internal object PetOverlay {
+ 
+     private fun companionWords(original: PetBubble?): PetBubble? {
+         if (!companionResident || original == null || original.ask != null) return original
++        val russian = app.resources.configuration.locales[0].language == "ru"
+         val chinese = app.resources.configuration.locales[0].language == "zh"
+         val words = when (original.kind) {
+-            "done" -> if (chinese) "那边做完了，要看看吗？" else "That task is done. Want to take a look?"
+-            "error" -> if (chinese) "那边遇到点问题，一起看看吧。" else "That task hit a problem. Shall we look?"
++            "done" -> when {
++                russian -> "Там всё готово. Посмотрим?"
++                chinese -> "那边做完了，要看看吗？"
++                else -> "That task is done. Want to take a look?"
++            }
++            "error" -> when {
++                russian -> "Там что-то пошло не так. Глянем вместе?"
++                chinese -> "那边遇到点问题，一起看看吧。"
++                else -> "That task hit a problem. Shall we look?"
++            }
+             else -> return original
+         }
+         return original.copy(text = words)

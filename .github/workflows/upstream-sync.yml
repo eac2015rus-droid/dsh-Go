@@ -1,0 +1,152 @@
+# Tries the newest upstream commit and says what stands in the way.
+#
+# Runs daily and on demand. Upstream moves fast (hundreds of commits a week), so
+# waiting for a human to notice means the overlay falls behind. This job does
+# the three checks that decide whether the overlay still fits:
+#
+#   1. do the patches still apply?          scripts/sync.sh --check
+#   2. is every upstream string translated? l10n_merge.py --check --locale ru
+#   3. what exactly is new?                 l10n_catalog.py plan
+#
+# When everything passes it commits the new commit into upstream.txt, and the
+# APK workflow builds it. Otherwise it opens one issue naming the blocker.
+name: Upstream sync
+
+on:
+  schedule:
+    - cron: '0 5 * * *'
+  workflow_dispatch:
+    inputs:
+      commit:
+        description: "upstream commit to try (default: latest main)"
+        required: false
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: upstream-sync
+  cancel-in-progress: false
+
+env:
+  FLUTTER_VERSION: 3.47.7
+  UPSTREAM_URL: https://github.com/ccch1mneyyy/dsh-Go.git
+
+jobs:
+  sync:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24.22.1
+
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+
+      - name: Which commit to try
+        id: pick
+        run: |
+          pinned=$(cat upstream.txt)
+          echo "pinned=$pinned" >> "$GITHUB_OUTPUT"
+          if [ -n "${{ inputs.commit }}" ]; then
+            target="${{ inputs.commit }}"
+          else
+            git ls-remote "$UPSTREAM_URL" main | cut -f1 > /tmp/head
+            target=$(cat /tmp/head)
+          fi
+          echo "target=$target" >> "$GITHUB_OUTPUT"
+          echo "pinned: $pinned"
+          echo "target: $target"
+
+      - name: Assemble the tree at the new commit
+        id: assemble
+        if: steps.pick.outputs.target != steps.pick.outputs.pinned
+        continue-on-error: true
+        run: bash scripts/sync.sh --sha "${{ steps.pick.outputs.target }}" --check
+
+      - name: Check the translation
+        id: l10n
+        if: steps.assemble.outcome == 'success'
+        continue-on-error: true
+        run: |
+          cd /tmp/dsh-build/app
+          python3 tool/l10n_merge.py --check --locale ru 2>&1 | tee /tmp/l10n.txt | tail -40
+
+      - name: What changed
+        if: steps.assemble.outcome == 'success'
+        run: |
+          cd /tmp/dsh-build
+          python3 app/tool/l10n_catalog.py snapshot --output /tmp/upstream-snapshot.json
+          python3 -c "import json; print(json.load(open('/tmp/upstream-snapshot.json'))['metrics'])"
+
+      - name: Commit the new pin
+        if: steps.assemble.outcome == 'success' && steps.l10n.outcome == 'success'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          target="${{ steps.pick.outputs.target }}"
+          if [ "$target" = "$(cat upstream.txt)" ]; then
+            echo "already pinned"
+            exit 0
+          fi
+          echo "$target" > upstream.txt
+          git config user.name "dsh-go ru bot"
+          git config user.email "ru@users.noreply.github.com"
+          git add upstream.txt
+          git commit -m "upstream: ${target:0:12}
+
+          scripts/sync.sh applies the overlay and all patches to this commit and
+          every upstream string has a Russian translation."
+          git push
+
+      - name: Report a blocker
+        if: |
+          steps.pick.outputs.target != steps.pick.outputs.pinned &&
+          (steps.assemble.outcome != 'success' || steps.l10n.outcome != 'success')
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TARGET: ${{ steps.pick.outputs.target }}
+        run: |
+          title="Апстрим ${TARGET:0:12}: оверлей не собирается"
+          body=$(mktemp)
+          {
+            echo "Апстрим ушёл на \`$TARGET\`, закреплён \`$(cat upstream.txt)\`."
+            echo
+            if [ "${{ steps.assemble.outcome }}" != "success" ]; then
+              echo "**Патчи не накладываются.** Пересобрать патч из списка выше:"
+              echo '```'
+              echo 'git -C /tmp/dsh-build checkout -- .'
+              echo 'cp -R overlay/. /tmp/dsh-build/'
+              echo '# применить остальные патчи, поправить файл, затем:'
+              echo 'git -C /tmp/dsh-build diff -- <пути> > patches/<имя>.patch'
+              echo '```'
+            else
+              echo "**Не хватает перевода.** Эти ключи появились в апстриме:"
+              echo '```'
+              tail -40 /tmp/l10n.txt 2>/dev/null || echo '(см. лог шага)'
+              echo '```'
+            fi
+          } > "$body"
+          open=$(gh issue list --search 'Апстрим in:title' --state open --json number --jq '.[0].number')
+          if [ -n "$open" ]; then
+            gh issue comment "$open" --body-file "$body"
+          else
+            gh issue create --title "$title" --body-file "$body"
+          fi
+
+      - name: Close a stale issue
+        if: steps.assemble.outcome == 'success' && steps.l10n.outcome == 'success'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh issue list --search 'Апстрим in:title' --state open --json number --jq '.[].number' \
+            | xargs -r -n1 gh issue close --reason completed

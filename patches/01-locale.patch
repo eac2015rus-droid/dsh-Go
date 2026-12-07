@@ -1,0 +1,123 @@
+diff --git a/app/lib/l10n/l10n.dart b/app/lib/l10n/l10n.dart
+index 40d19e78..ea4891ca 100644
+--- a/app/lib/l10n/l10n.dart
++++ b/app/lib/l10n/l10n.dart
+@@ -22,10 +22,11 @@ bool get wordsForIos => !kIsWeb && defaultTargetPlatform == TargetPlatform.iOS;
+ abstract final class AppLocale {
+   static const zhCN = Locale('zh', 'CN');
+   static const en = Locale('en');
++  static const ru = Locale('ru');
+ 
+   /// Locales MaterialApp offers. zh_CN (not bare zh) keeps CJK glyphs
+   /// Chinese on non-Chinese systems (typography.dart「汉字字形」).
+-  static const supported = [zhCN, en];
++  static const supported = [zhCN, en, ru];
+ 
+   static Locale _locale = zhCN;
+   static L10n _l10n = lookupL10n(zhCN);
+@@ -35,22 +36,40 @@ abstract final class AppLocale {
+ 
+   static bool get isEnglish => _locale.languageCode == 'en';
+ 
++  static bool get isRussian => _locale.languageCode == 'ru';
++
++  /// Chinese interface: the few hardcoded zh/en pairs use English for
++  /// every other language, Russian included.
++  static bool get isChinese => _locale.languageCode == 'zh';
++
+   static L10n get l10n => _l10n;
+ 
+-  /// Switches [appL10n] to [locale] (zh_CN or en).
++  /// Switches [appL10n] to [locale] (zh_CN, en or ru).
+   static void use(Locale locale) {
+-    final next = locale.languageCode == 'en' ? en : zhCN;
++    final next = switch (locale.languageCode) {
++      'en' => en,
++      'ru' => ru,
++      _ => zhCN,
++    };
+     if (next == _locale) return;
+     _locale = next;
+     _l10n = lookupL10n(next);
+   }
+ 
+-  /// Chinese for any Chinese system language, English for everything else.
++  /// Chinese for any Chinese system language, Russian for Russian, English
++  /// for everything else.
+   static Locale resolve(Locale? chosen, List<Locale>? system) {
+-    if (chosen != null) return chosen.languageCode == 'en' ? en : zhCN;
++    if (chosen != null) {
++      return switch (chosen.languageCode) {
++        'en' => en,
++        'ru' => ru,
++        _ => zhCN,
++      };
++    }
+     for (final l in system ?? const <Locale>[]) {
+       if (l.languageCode == 'zh') return zhCN;
+       if (l.languageCode == 'en') return en;
++      if (l.languageCode == 'ru') return ru;
+     }
+     return (system == null || system.isEmpty) ? zhCN : en;
+   }
+diff --git a/app/lib/l10n/parts/locale_en.arb b/app/lib/l10n/parts/locale_en.arb
+index 5593d9a9..c877e351 100644
+--- a/app/lib/l10n/parts/locale_en.arb
++++ b/app/lib/l10n/parts/locale_en.arb
+@@ -2,5 +2,6 @@
+   "localeTitle": "Language",
+   "localeSystem": "System",
+   "localeZh": "简体中文",
+-  "localeEn": "English"
+-}
+\ No newline at end of file
++  "localeEn": "English",
++  "localeRu": "Русский"
++}
+diff --git a/app/lib/l10n/parts/locale_zh.arb b/app/lib/l10n/parts/locale_zh.arb
+index e6627c9b..b2283a65 100644
+--- a/app/lib/l10n/parts/locale_zh.arb
++++ b/app/lib/l10n/parts/locale_zh.arb
+@@ -2,5 +2,6 @@
+   "localeTitle": "语言",
+   "localeSystem": "跟随系统",
+   "localeZh": "简体中文",
+-  "localeEn": "English"
+-}
+\ No newline at end of file
++  "localeEn": "English",
++  "localeRu": "Русский"
++}
+diff --git a/app/lib/state/locale_state.dart b/app/lib/state/locale_state.dart
+index 29841bea..c02e65cd 100644
+--- a/app/lib/state/locale_state.dart
++++ b/app/lib/state/locale_state.dart
+@@ -11,13 +11,15 @@ import 'notify_state.dart';
+ enum AppLanguage {
+   system,
+   zh,
+-  en;
++  en,
++  ru;
+ 
+   /// The fixed locale, or null to follow the system languages.
+   Locale? get locale => switch (this) {
+     AppLanguage.system => null,
+     AppLanguage.zh => AppLocale.zhCN,
+     AppLanguage.en => AppLocale.en,
++    AppLanguage.ru => AppLocale.ru,
+   };
+ 
+   static AppLanguage parse(String? v) =>
+diff --git a/app/lib/ui/settings/language_tile.dart b/app/lib/ui/settings/language_tile.dart
+index 5d5e0f31..216b6eb9 100644
+--- a/app/lib/ui/settings/language_tile.dart
++++ b/app/lib/ui/settings/language_tile.dart
+@@ -28,6 +28,7 @@ class LanguageSettingsTile extends ConsumerWidget {
+         PillSegment(AppLanguage.system, l10n.localeSystem),
+         PillSegment(AppLanguage.zh, l10n.localeZh),
+         PillSegment(AppLanguage.en, l10n.localeEn),
++        PillSegment(AppLanguage.ru, l10n.localeRu),
+       ],
+       selected: language,
+       onChanged: (v) => unawaited(ref.read(appLanguageProvider.notifier).set(v)),

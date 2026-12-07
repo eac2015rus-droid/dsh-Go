@@ -1,0 +1,153 @@
+diff --git a/app/lib/themes/theme_pack.dart b/app/lib/themes/theme_pack.dart
+index 1e28d767..7f1daa44 100644
+--- a/app/lib/themes/theme_pack.dart
++++ b/app/lib/themes/theme_pack.dart
+@@ -110,22 +110,29 @@ String? _imageAsset(Object? value, String path) {
+   return value as String;
+ }
+ 
+-/// Short copy a pack supplies itself. Packs only carry zh and en, so every
+-/// other locale reads zh first.
++/// Short copy a pack supplies itself: Chinese, English and (for the built-in
++/// packs) Russian. A locale reads its own text, else English, else Chinese, so
++/// a pack written before Russian existed still reads English, never Chinese,
++/// in a Russian interface.
+ @immutable
+ class ThemeLocalizedText {
+-  const ThemeLocalizedText({this.zh, this.en});
++  const ThemeLocalizedText({this.zh, this.en, this.ru});
+ 
+   final String? zh;
+   final String? en;
++  final String? ru;
+ 
+-  String? resolve(String? languageCode) => languageCode == 'en' ? (en ?? zh) : (zh ?? en);
++  String? resolve(String? languageCode) {
++    if (languageCode != null && languageCode.startsWith('ru')) return ru ?? en ?? zh;
++    if (languageCode != null && languageCode.startsWith('zh')) return zh ?? en ?? ru;
++    return en ?? zh ?? ru;
++  }
+ 
+   static ThemeLocalizedText? parse(Object? raw, String path, int maxRunes) {
+     if (raw == null) return null;
+     if (raw is! Map) throw FormatException('$path must be an object');
+     for (final key in raw.keys) {
+-      if (key != 'zh' && key != 'en') throw FormatException('$path.$key is not supported');
++      if (key != 'zh' && key != 'en' && key != 'ru') throw FormatException('$path.$key is not supported');
+     }
+     String? text(String key) {
+       final v = raw[key];
+@@ -134,18 +141,25 @@ class ThemeLocalizedText {
+       return v as String;
+     }
+ 
+-    final parsed = ThemeLocalizedText(zh: text('zh'), en: text('en'));
+-    if (parsed.zh == null && parsed.en == null) throw FormatException('$path needs zh or en');
++    final parsed = ThemeLocalizedText(zh: text('zh'), en: text('en'), ru: text('ru'));
++    if (parsed.zh == null && parsed.en == null && parsed.ru == null) {
++      throw FormatException('$path needs zh, en or ru');
++    }
+     return parsed;
+   }
+ 
+-  Map<String, Object?> toJson() => {if (zh != null) 'zh': zh, if (en != null) 'en': en};
++  Map<String, Object?> toJson() => {
++    if (zh != null) 'zh': zh,
++    if (en != null) 'en': en,
++    if (ru != null) 'ru': ru,
++  };
+ 
+   @override
+-  bool operator ==(Object other) => other is ThemeLocalizedText && other.zh == zh && other.en == en;
++  bool operator ==(Object other) =>
++      other is ThemeLocalizedText && other.zh == zh && other.en == en && other.ru == ru;
+ 
+   @override
+-  int get hashCode => Object.hash(zh, en);
++  int get hashCode => Object.hash(zh, en, ru);
+ }
+ 
+ @immutable
+@@ -1952,7 +1966,7 @@ class ThemePack {
+       turnDivider: ThemeTurnDivider.dots,
+       headingStyle: ThemeHeadingStyle.underline,
+       headerTitleFont: ThemeHeaderTitleFont.heading,
+-      composerHint: ThemeLocalizedText(zh: '落笔…', en: 'Write…'),
++      composerHint: ThemeLocalizedText(zh: '落笔…', en: 'Write…', ru: 'Перо к бумаге…'),
+     ),
+     emptyState: ThemeEmptyStateSpec(
+       layout: ThemeEmptyLayout.centered,
+@@ -1960,7 +1974,7 @@ class ThemePack {
+       heroGlyph: '墨',
+       useReadingFontForGreeting: true,
+       showConnectedSubtitle: false,
+-      greeting: ThemeLocalizedText(zh: '见字如面', en: 'Pen to paper'),
++      greeting: ThemeLocalizedText(zh: '见字如面', en: 'Pen to paper', ru: 'Как при встрече'),
+       suggestionsDisplay: ThemeSuggestionsDisplay.expanded,
+     ),
+   );
+@@ -2080,8 +2094,8 @@ class ThemePack {
+       heroScale: 1.1,
+       useReadingFontForGreeting: true,
+       showConnectedSubtitle: true,
+-      greeting: ThemeLocalizedText(zh: '清风徐来', en: 'A quiet breeze'),
+-      subtitle: ThemeLocalizedText(zh: '慢慢说，不着急', en: 'Take your time'),
++      greeting: ThemeLocalizedText(zh: '清风徐来', en: 'A quiet breeze', ru: 'Лёгкий ветер'),
++      subtitle: ThemeLocalizedText(zh: '慢慢说，不着急', en: 'Take your time', ru: 'Не спешите, я слушаю'),
+       suggestionsDisplay: ThemeSuggestionsDisplay.grid,
+     ),
+   );
+@@ -2198,13 +2212,13 @@ class ThemePack {
+       headerTitleFont: ThemeHeaderTitleFont.code,
+       userLabel: ThemeLocalizedText(en: 'you \$'),
+       assistantLabel: ThemeLocalizedText(en: 'dsh >'),
+-      composerHint: ThemeLocalizedText(zh: '输入点什么…', en: 'type something…'),
++      composerHint: ThemeLocalizedText(zh: '输入点什么…', en: 'type something…', ru: 'введите что-нибудь…'),
+     ),
+     emptyState: ThemeEmptyStateSpec(
+       layout: ThemeEmptyLayout.centered,
+       heroStyle: ThemeHeroStyle.glyph,
+       heroGlyph: '>_',
+-      greeting: ThemeLocalizedText(zh: '就绪', en: 'Ready'),
++      greeting: ThemeLocalizedText(zh: '就绪', en: 'Ready', ru: 'Готово'),
+       suggestionsDisplay: ThemeSuggestionsDisplay.grid,
+     ),
+   );
+@@ -2312,13 +2326,13 @@ class ThemePack {
+       turnDivider: ThemeTurnDivider.fade,
+       headingStyle: ThemeHeadingStyle.marker,
+       bulletStyle: ThemeBulletStyle.diamond,
+-      composerHint: ThemeLocalizedText(zh: '写点什么…', en: 'Write something…'),
++      composerHint: ThemeLocalizedText(zh: '写点什么…', en: 'Write something…', ru: 'Напишите что-нибудь…'),
+     ),
+     emptyState: ThemeEmptyStateSpec(
+       layout: ThemeEmptyLayout.centered,
+       heroStyle: ThemeHeroStyle.whale,
+       heroScale: 1.15,
+-      subtitle: ThemeLocalizedText(zh: '今天想记点什么？', en: 'What would you like to note down?'),
++      subtitle: ThemeLocalizedText(zh: '今天想记点什么？', en: 'What would you like to note down?', ru: 'Что запишем сегодня?'),
+       suggestionsDisplay: ThemeSuggestionsDisplay.grid,
+     ),
+   );
+@@ -2440,7 +2454,7 @@ class ThemePack {
+       heroScale: 1.1,
+       useReadingFontForGreeting: true,
+       showConnectedSubtitle: true,
+-      greeting: ThemeLocalizedText(zh: '坐一会儿，慢慢聊', en: 'Stay a while'),
++      greeting: ThemeLocalizedText(zh: '坐一会儿，慢慢聊', en: 'Stay a while', ru: 'Посидите, поговорим'),
+       suggestionsDisplay: ThemeSuggestionsDisplay.expanded,
+     ),
+   );
+diff --git a/app/lib/ui/theme/theme_style.dart b/app/lib/ui/theme/theme_style.dart
+index 54f2c6e2..d19e6274 100644
+--- a/app/lib/ui/theme/theme_style.dart
++++ b/app/lib/ui/theme/theme_style.dart
+@@ -76,7 +76,7 @@ class DshThemeStyle extends ThemeExtension<DshThemeStyle> {
+   int get assetRevision => pack?.assetRevision ?? 0;
+ 
+   /// The pack's own copy in the app's language.
+-  String? localized(ThemeLocalizedText? text) => text?.resolve(AppLocale.isEnglish ? 'en' : 'zh');
++  String? localized(ThemeLocalizedText? text) => text?.resolve(AppLocale.current.languageCode);
+ 
+   /// A bundled image, or null for a built-in pack (it has no folder).
+   File? assetFile(String? name) {

@@ -1,0 +1,211 @@
+diff --git a/app/lib/plugins/native/native_state.dart b/app/lib/plugins/native/native_state.dart
+index afadebd8..44fff44e 100644
+--- a/app/lib/plugins/native/native_state.dart
++++ b/app/lib/plugins/native/native_state.dart
+@@ -30,6 +30,8 @@ import '../../state/locale_state.dart';
+ import '../../state/plugins_state.dart';
+ import '../../ui_config/ui_config_ignores.dart' show uiHostKey;
+ import '../../ui/chat/dsh_ui/dsh_ui_model.dart' show dshUiPluginComponents;
++import '../../state/plugins/plugin_display.dart';
++import 'plugin_text_ru.dart';
+ import 'native_model.dart';
+ import 'native_platform.dart';
+ 
+@@ -52,7 +54,11 @@ final nativeLocaleProvider = Provider<String>((ref) {
+     ref.onDispose(() => binding.removeObserver(observer));
+   }
+   final locale = AppLocale.resolve(chosen, binding.platformDispatcher.locales);
+-  return locale.languageCode == 'en' ? 'en' : 'zh-CN';
++  // Plugins ship a Chinese and an English dictionary and pick English only for
++  // a locale that starts with 'en' — anything else falls back to Chinese. A
++  // Russian interface therefore sends 'en', which those plugins do understand;
++  // our own labels come from the app, not from here.
++  return locale.languageCode == 'zh' ? 'zh-CN' : 'en';
+ });
+ 
+ class _SystemLocales with WidgetsBindingObserver {
+@@ -217,11 +223,11 @@ final nativeContributionsProvider = Provider<NativeContributions>((ref) {
+ /// package name.
+ final nativePluginTitleProvider = Provider.family<String, String>((ref, package) {
+   final declared = ref.watch(nativeContributionsProvider.select((c) => c.plugin(package)?.title?.trim()));
+-  if (declared != null && declared.isNotEmpty) return declared;
++  if (declared != null && declared.isNotEmpty) return russianPluginText(declared) ?? declared;
+   final bundle = ref.watch(
+     installedPluginsProvider.select((s) => s.value?.where((b) => b.name == package).firstOrNull),
+   );
+-  return bundle?.title() ?? package;
++  return bundle?.titleIn() ?? package;
+ });
+ 
+ // ── Stream ───────────────────────────────────────────────────────────────────
+diff --git a/app/lib/state/engine_settings_state.dart b/app/lib/state/engine_settings_state.dart
+index faa6861b..c7df2f01 100644
+--- a/app/lib/state/engine_settings_state.dart
++++ b/app/lib/state/engine_settings_state.dart
+@@ -19,7 +19,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
+ import '../l10n/l10n.dart';
+ import 'connection_state.dart';
+ import 'engine_error_text.dart';
++import 'engine_text_ru.dart';
+ import 'media_catalog.dart' show mediaKeyRefsOf;
++import 'plugins/plugin_display.dart';
+ import 'plugins_state.dart';
+ 
+ export 'package:dsh_client/dsh_client.dart'
+@@ -1099,6 +1101,17 @@ String? chineseText(LocalizedText? text) {
+   return plain != null && _cjk.hasMatch(plain) ? plain.trim() : null;
+ }
+ 
++/// The Russian variant of a package text (`ru`, `ru-RU`…); null when the
++/// package has none. Russian never falls back to English here, exactly like
++/// [chineseText].
++String? russianText(LocalizedText? text) {
++  if (text == null) return null;
++  for (final MapEntry(:key, :value) in text.values.entries) {
++    if ((key == 'ru' || key.startsWith('ru-')) && value.trim().isNotEmpty) return value.trim();
++  }
++  return null;
++}
++
+ /// The inventory joined with the bundle list: titles in Chinese, the bundle
+ /// and version each entry comes from. Pure for testing.
+ ({List<InventoryItem> global, Map<String, List<InventoryItem>> presets}) inventoryItems(
+@@ -1117,13 +1130,28 @@ String? chineseText(LocalizedText? text) {
+       }
+       return (source: null, bundle: null, version: null);
+     }
+-    final title = owner.meta?.title?.resolve('zh');
++    final title = AppLocale.isRussian ? owner.titleIn('ru') : owner.meta?.title?.resolve('zh');
+     final name =
+         _bundleNames[owner.name] ?? (title == null || title == owner.name ? shortModuleName(owner.name) : title);
+     return (source: name, bundle: owner.name, version: owner.version);
+   }
+ 
+-  String titleOf(PluginDisplayMeta? meta, String moduleName) => chineseText(meta?.title) ?? shortModuleName(moduleName);
++  // Russian reads from our table, then the package's own `ru`, then Chinese:
++  // the packages carry no English-only components worth showing.
++  final russian = AppLocale.isRussian;
++  String? packageText(LocalizedText? text) =>
++      russian ? russianText(text) ?? chineseText(text) : chineseText(text);
++  String titleOf(PluginDisplayMeta? meta, String moduleName) {
++    final ours = russianEngineText(moduleName, AppLocale.current.languageCode);
++    if (ours != null) return ours.title;
++    return packageText(meta?.title) ?? shortModuleName(moduleName);
++  }
++
++  String? descriptionOf(PluginDisplayMeta? meta, String moduleName) {
++    final ours = russianEngineText(moduleName, AppLocale.current.languageCode);
++    if (ours?.summary case final summary?) return summary;
++    return packageText(meta?.description);
++  }
+ 
+   final providedBy = <String, List<String>>{};
+   for (final preset in inventory.presets) {
+@@ -1142,8 +1170,8 @@ String? chineseText(LocalizedText? text) {
+           entryId: e.entryId,
+           moduleName: e.moduleName,
+           title: titleOf(e.meta, e.moduleName),
+-          description: chineseText(e.meta?.description),
+-          system: chineseText(e.meta?.title) == null,
++          description: descriptionOf(e.meta, e.moduleName),
++          system: packageText(e.meta?.title) == null,
+           icon: e.meta?.icon,
+           status: inventoryStatus(enabled: e.enabled, fiberPhase: e.fiberPhase),
+           source: from.source,
+@@ -1164,8 +1192,8 @@ String? chineseText(LocalizedText? text) {
+               entryId: row.entryId ?? row.moduleName,
+               moduleName: row.moduleName,
+               title: titleOf(row.meta, row.moduleName),
+-              description: chineseText(row.meta?.description),
+-              system: chineseText(row.meta?.title) == null,
++              description: descriptionOf(row.meta, row.moduleName),
++              system: packageText(row.meta?.title) == null,
+               icon: row.meta?.icon,
+               status: inventoryStatus(enabled: row.enabled, fiberPhase: row.fiberPhase, conditional: row.conditional),
+               source: from.source,
+diff --git a/app/lib/state/plugins/plugin_market.dart b/app/lib/state/plugins/plugin_market.dart
+index 3418ac86..14296cde 100644
+--- a/app/lib/state/plugins/plugin_market.dart
++++ b/app/lib/state/plugins/plugin_market.dart
+@@ -118,6 +118,19 @@ class MarketEntry {
+   /// The sidecar's summary in [locale], else the index's description.
+   String? summary([String locale = 'zh']) => listing?.summary?.resolve(locale) ?? plugin.displayDescription(locale);
+ 
++  /// [title] for the app language (or [locale]), with the Russian names the
++  /// engine's own metadata does not carry yet.
++  String titleIn([String? locale]) {
++    final tag = locale ?? AppLocale.current.languageCode;
++    return russianMetaFor(name, tag)?.title ?? title(tag);
++  }
++
++  /// [summary] for the app language (or [locale]), Russian included.
++  String? summaryIn([String? locale]) {
++    final tag = locale ?? AppLocale.current.languageCode;
++    return russianMetaFor(name, tag)?.summary ?? summary(tag);
++  }
++
+   static String _haystack(MarketPlugin p, DshGoListing? listing) => [
+     p.name,
+     ...?p.title?.all,
+@@ -188,13 +201,17 @@ final marketCatalogProvider = FutureProvider<MarketCatalog>((ref) async {
+ 
+ /// The official market (docs/design/plugin-market.md): a format-1 index with
+ /// one pinned version per plugin, and the DSH Go sidecar (`dsh-go.json`)
+-/// beside it, read from [officialMarketBases]. Wherever it was read, the
+-/// index is the Worker's (this URL resolves its links).
+-const officialIndexUrl = 'https://go.chimneys.ai/market/index.json';
++/// beside it.
++///
++/// This build reads the Russian catalog: a fork of the upstream
++/// `ccch1mneyyy/dsh-go-market` that adds `ru` titles and summaries to every
++/// entry, published by its own `publish.yml` on GitHub Pages. Upstream's own
++/// index stays untouched, so the fork is the only base to read from.
++const officialIndexUrl = 'https://eac2015rus-droid.github.io/dsh-go-market/index.json';
+ 
+-/// Where both files are read, in turn: the public bucket the Worker's cron
+-/// writes (no Worker request), then the Worker.
+-const officialMarketBases = ['https://dl.chimneys.ai/market/', 'https://go.chimneys.ai/market/'];
++/// Where both files are read, in turn. One base here: the fork publishes both
++/// files together, so a fallback would only ever serve the other language.
++const officialMarketBases = ['https://eac2015rus-droid.github.io/dsh-go-market/'];
+ 
+ /// How long the copy on the phone is used without asking the server.
+ const officialMarketFresh = Duration(hours: 6);
+@@ -302,7 +319,6 @@ Future<MarketCatalog> fetchOfficialMarket({MarketFileFetcher get = fetchMarketFi
+   }
+   if (copy != null) return _officialCatalog(copy.index, parseMarketSidecarText(copy.sidecar));
+   if (_notPublished(failure)) {
+-    return MarketCatalog(MarketIndex(url: Uri.parse(officialIndexUrl), title: LocalizedText.plain('go.chimneys.ai')));
+   }
+   throw failure!;
+ }
+@@ -389,7 +405,7 @@ PluginInstallRequest marketInstallRequest(MarketEntry entry, {bool replace = fal
+     name: plugin.name,
+     spec: target.spec,
+     registry: target.registry,
+-    title: entry.title(AppLocale.current.languageCode),
++    title: entry.titleIn(AppLocale.current.languageCode),
+     published: latest.published,
+     replaceInstalled: replace,
+     integrity: integrity == null ? null : (version: latest.version, integrity: integrity),
+diff --git a/app/lib/ui/plugins/native/composer_strip.dart b/app/lib/ui/plugins/native/composer_strip.dart
+index 7f01f620..661c9ba2 100644
+--- a/app/lib/ui/plugins/native/composer_strip.dart
++++ b/app/lib/ui/plugins/native/composer_strip.dart
+@@ -19,6 +19,7 @@ import '../../../state/plugins_state.dart';
+ import '../../pets/pet_perch.dart';
+ import '../../theme/theme.dart';
+ import '../plugin_widgets.dart' show PluginAvatar;
++import '../../../plugins/native/plugin_text_ru.dart';
+ import 'native_panel.dart';
+ import 'native_taps.dart';
+ import 'native_tone.dart';
+@@ -143,7 +144,7 @@ class ComposerStrip extends ConsumerWidget {
+   final data = state.data;
+   final map = data is Map ? data : null;
+   final raw = map == null ? strip.text : (map['text'] is String ? map['text'] as String : null);
+-  final text = (raw ?? '').replaceAll(RegExp(r'\s+'), ' ').trim();
++  final text = (russianPluginText(raw) ?? raw ?? '').replaceAll(RegExp(r'\s+'), ' ').trim();
+   final runes = text.runes.toList();
+   final cut = runes.length <= NativeLimits.stripTextMax
+       ? text

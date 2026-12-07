@@ -1,0 +1,159 @@
+# Builds the Russian dsh-Go APK from an overlay on a pinned upstream commit.
+#
+# The repository holds only our files: overlay/ (Russian strings, resources)
+# and patches/ (edits to upstream files). scripts/sync.sh assembles the build
+# tree; this workflow runs it and then the usual APK build.
+#
+# Manual run: Actions → "APK (ru)" → Run workflow.
+#   flavor: side  — package ...dsh_app.test, installs NEXT TO the official app
+#   flavor: full  — the normal package (needs the official app uninstalled)
+#
+# Push a tag `ru-v*` to build and publish a GitHub Release.
+name: APK (ru)
+
+on:
+  workflow_dispatch:
+    inputs:
+      flavor:
+        description: "side = next to the official app, full = replaces it"
+        type: choice
+        options: [side, full]
+        default: side
+  push:
+    branches: [main, overlay-v1]
+    tags: ['ru-v*']
+
+permissions:
+  contents: write
+
+# A push while a build runs replaces it: the older tree is already stale.
+concurrency:
+  group: apk-ru-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  FLUTTER_VERSION: 3.47.7
+  NODE_VERSION: 24.22.1
+  BUILD_TREE: /tmp/dsh-build
+
+jobs:
+  apk:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-java@b843ebf9b913146b38da2eaa7aeddf76074ae1ad # v6.1.0
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+
+      # The runtime downloads (Ubuntu base, Node, Termux debs) are the slowest
+      # and most fragile step; every run verifies them by hash, so a stale cache
+      # is harmless and a mirror that dropped a package cannot break the build.
+      - name: Restore the download cache
+        id: cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: /tmp/rt-cache
+          key: runtime-downloads-v1-${{ hashFiles('upstream.txt') }}
+          restore-keys: runtime-downloads-v1-
+
+      # Upstream at upstream.txt + overlay/ + patches/, then gen-l10n.
+      - name: Assemble the build tree
+        run: |
+          bash scripts/sync.sh --work "$BUILD_TREE"
+          mkdir -p "$BUILD_TREE/runtime"
+          cp -R /tmp/rt-cache "$BUILD_TREE/runtime/.cache" 2>/dev/null || true
+
+      # A stable key: Android only installs a new build over an old one when both
+      # are signed with the same key.
+      - name: Release key
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            printf '%s' "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/ru-release.p12"
+            cat > "$BUILD_TREE/app/android/key.properties" <<EOF
+          storeFile=$RUNNER_TEMP/ru-release.p12
+          storePassword=$KEYSTORE_PASSWORD
+          keyAlias=$KEY_ALIAS
+          keyPassword=$KEY_PASSWORD
+          EOF
+            echo "release key: yes"
+          else
+            echo "::warning::KEYSTORE_BASE64 is not set — the APK is debug-signed and cannot be updated in place later"
+          fi
+
+      # tawcroot (the proot helper) is built with a pinned NDK that the runner
+      # does not ship by default.
+      - name: Android NDK 28.2
+        run: |
+          SDK="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-/usr/local/lib/android/sdk}}"
+          yes | "$SDK/cmdline-tools/latest/bin/sdkmanager" --install "ndk;28.2.13676358" > /dev/null
+          echo "ANDROID_NDK_HOME=$SDK/ndk/28.2.13676358" >> "$GITHUB_ENV"
+
+      - name: Dependencies
+        run: (cd "$BUILD_TREE/app" && flutter pub get --enforce-lockfile)
+
+      # build-apk.sh packages runtime/out/<abi>; build it first (as runtime.yml does).
+      - name: Runtime bundle
+        run: (cd "$BUILD_TREE" && bash runtime/build-runtime.sh arm64-v8a)
+
+      - name: Save the download cache
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: |
+          rm -rf /tmp/rt-cache
+          cp -R "$BUILD_TREE/runtime/.cache" /tmp/rt-cache
+
+      - uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        if: steps.cache.outputs.cache-hit != 'true'
+        with:
+          path: /tmp/rt-cache
+          key: ${{ steps.cache.outputs.cache-primary-key }}
+
+      - name: Build
+        run: |
+          cd "$BUILD_TREE"
+          if [ "${{ inputs.flavor }}" = "full" ]; then
+            flavour=full
+            bash tooling/build-apk.sh -f arm64 --release --no-companion
+          else
+            flavour=side
+            bash tooling/build-apk.sh -f arm64 --release --side --no-companion
+          fi
+          version=$(sed -n 's/^version: *\([^+]*\).*/\1/p' app/pubspec.yaml)
+          mkdir -p dist
+          cp app/build/app/outputs/flutter-apk/app-arm64-release.apk "dist/DSH-Go-ru-$flavour-$version.apk"
+          ls -l dist
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: dsh-go-ru-apk
+          path: ${{ env.BUILD_TREE }}/dist/*.apk
+          if-no-files-found: error
+
+      - name: Publish release
+        if: startsWith(github.ref, 'refs/tags/ru-v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" \
+            "$BUILD_TREE"/dist/*.apk \
+            --title "dsh-Go ru $GITHUB_REF_NAME" \
+            --notes "Русская сборка. Черновой перевод, вычитка приветствуется."
