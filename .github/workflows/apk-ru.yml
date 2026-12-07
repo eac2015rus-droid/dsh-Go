@@ -35,6 +35,12 @@ env:
   FLUTTER_VERSION: 3.47.7
   NODE_VERSION: 24.22.1
   BUILD_TREE: /tmp/dsh-build
+  # Gradle's file watcher has failed mid-packaging with "Already watching path"
+  # and a build that dies in packageArm64Release. Upstream runs its own release
+  # build with the same switches for the same reason.
+  GRADLE_OPTS: >-
+    -Xmx2560m -XX:MaxMetaspaceSize=768m -XX:ReservedCodeCacheSize=256m
+    -Dorg.gradle.daemon=false -Dorg.gradle.vfs.watch=false -Dorg.gradle.workers.max=2
 
 jobs:
   apk:
