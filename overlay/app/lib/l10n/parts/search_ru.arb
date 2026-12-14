@@ -63,12 +63,14 @@
   "searchKwPetQuiet": "тихо,питомец не мешает",
   "searchKwPetOutside": "поверх экрана,питомец поверх,вне приложения",
   "searchKwPetDisplayWhen": "показ питомца,когда показывать",
+  "searchKwPetFade": "блёкнуть,тускнеть,прозрачный,всегда виден",
   "searchKwPetOverlayShows": "компаньон поверх,компаньон в комнате,пиксельный питомец,Live2D",
   "searchKwPetOverlayFraming": "кадрирование,в полный рост,по пояс",
   "searchKwWorkshop": "мастерская,скачать питомцев,скачать компаньонов,поделиться питомцем,публикация",
   "searchKwBlur": "размытие,стекло,матовое стекло",
   "searchKwAnimations": "анимация,движение,меньше движения",
   "searchKwFluidMotion": "плавность,пружина,отскок,свечение,гладкость",
+  "searchKwMotionDetails": "детали анимации,прогрессивное размытие,мерцание,расшифровка,панель",
   "searchKwNotifyEnabled": "уведомления включены,отключить уведомления",
   "searchKwNotifyDone": "ответ готов,завершено",
   "searchKwNotifyFailed": "ошибка,сбой,остановлено",
@@ -87,6 +89,9 @@
   "searchKwEngineReset": "сброс,очистка,восстановление",
   "searchKwEngineUninstall": "удалить,удаление,освободить место",
   "searchKwWorkspaceRecovery": "рабочая область,индекс,восстановление,спасение,пропали чаты,чаты не открываются",
+  "searchKwWorkspaceShare": "общий доступ,SAF,DocumentsProvider,папка,MT Manager,внешний доступ",
+  "searchKwRootMaintenance": "rootfs,режим обслуживания,ремонт,libc,SAF,блокировка запуска,chroot",
+  "searchKwOpenDocumentsUi": "файловый менеджер,монтирование,SAF,Material Files,MT Manager,DocumentsUI",
   "searchKwAddProvider": "добавить модель,новый провайдер,своя модель,base URL",
   "searchKwSubagentDepth": "глубина,уровни",
   "searchKwParallelCalls": "параллельно,одновременные вызовы",
@@ -117,5 +122,7 @@
   "searchKwWebBusySend": "отправить,очередь,пока ИИ работает",
   "searchKwPluginsMarket": "рынок плагинов,установить плагины,каталог",
   "searchKwUsageStats": "статистика,данные об использовании,аналитика,телеметрия,анонимно,приватность,данные",
-  "searchKwQuickPanel": "свайп,свайп влево,быстрый доступ,жест,быстрая панель,ярлыки"
+  "searchKwQuickPanel": "свайп,свайп влево,быстрый доступ,жест,быстрая панель,ярлыки",
+  "searchNeedsSlimShown": "Убрано в простом режиме",
+  "searchKwSlimMode": "простой,упростить,скрыть,разгрузить,слишком много функций,спутница,комната,таверна,питомец,китовый остров,сообщество,форум"
 }

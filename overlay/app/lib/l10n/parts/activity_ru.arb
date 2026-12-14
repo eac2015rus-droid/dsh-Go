@@ -278,6 +278,7 @@
   "activityStepMissing": "Этого шага нет в загруженной истории",
   "activityStepQuestion": "Вопрос",
   "activityStepSuccess": "Успешно",
+  "activityStepIncomplete": "Не завершено",
   "activityStepNeedsPermission": "Нужно разрешение",
   "activityTools": "Инструменты",
   "activityStepDispatched": "Отправлено",

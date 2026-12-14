@@ -401,5 +401,21 @@
   "viewZipEncrypted": "Зашифровано",
   "viewAudioBack": "Назад на 15 секунд",
   "viewAudioForward": "Вперёд на 15 секунд",
-  "viewPlaybackSpeed": "Скорость воспроизведения"
+  "viewPlaybackSpeed": "Скорость воспроизведения",
+  "viewUiPlotRange": "Запишите диапазон как [min, max]",
+  "viewUiPlotEmpty": "Нечего рисовать: нет функции, точки или отметки",
+  "viewUiQuizAnswer": "answer должен указывать вариант: его номер с 0 или его текст",
+  "viewUiSummaryPlot": "График: {value}",
+  "viewUiSummaryQuiz": "Вопрос: {value}",
+  "viewUiReplyForm": "Отправить: {value}",
+  "viewUiSubmitted": "Отправлено",
+  "viewUiSubmittedValue": "Отправлено: {value}",
+  "viewUiSubmitAfterEnd": "Отправить, когда ответ будет готов",
+  "viewUiQuizCorrect": "Верно",
+  "viewUiQuizWrong": "Не совсем",
+  "viewUiQuizAnswerIs": "Ответ: {value}",
+  "viewUiQuizCheck": "Проверить",
+  "viewUiQuizRetry": "Ещё раз",
+  "viewUiQuizPickAll": "Выберите все подходящие",
+  "viewChartArea": "Диаграмма с областями"
 }

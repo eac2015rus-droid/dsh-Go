@@ -1,5 +1,4 @@
 {
-  "@@locale": "ru",
   "iosSaveToFiles": "Сохранить в «Файлы»",
   "iosFilesFolderHint": "Папка DSH Go в приложении «Файлы»",
   "iosSavingToFiles": "Сохранение в «Файлы»…",
@@ -66,7 +65,13 @@
   "iosPhoneLinkDdi": "Образ разработчика",
   "iosPhoneLinkDdiHint": "Нужен некоторым функциям. Около 17 МБ с зеркала стороннего DeveloperDiskImage (не с сайта загрузок Apple), проверяется по фиксированным хешам, затем Apple персонализирует его для этого телефона.",
   "iosPhoneLinkDdiPrepare": "Подготовить",
+  "iosPhoneLinkDdiMount": "Смонтировать",
   "iosPhoneLinkDdiMounted": "Смонтирован",
+  "iosPhoneLinkDdiMountedHint": "Образ диска разработчика смонтирован на этом iPhone.",
+  "iosPhoneLinkDdiCachedHint": "Образ уже в памяти телефона. Подключите LocalDevVPN и нажмите «Смонтировать», чтобы персонализировать и смонтировать.",
+  "iosPhoneLinkDdiDownloadOnly": "Сначала скачать образ",
+  "iosPhoneLinkDdiDownloadOnlyHint": "LocalDevVPN не нужен. Скачайте, пока GitHub доступен, затем переключитесь на LocalDevVPN для монтирования.",
+  "iosPhoneLinkDdiDownload": "Скачать",
   "iosPhoneLinkWorking": "Обработка…",
   "iosPhoneLinkDownloading": "Загрузка {done} из {total}",
   "iosPhoneLinkClear": "Удалить запись сопряжения",
@@ -119,5 +124,6 @@
   "iosPetPipErrorClosed": "«Картинку в картинке» закрыли",
   "iosPetPipErrorOther": "«Картинка в картинке» остановилась ({code})",
   "iosPetPipChoosePetHint": "Выберите в настройках питомца",
-  "iosPetPipReopen": "Снова подготовить «картинку в картинке»"
+  "iosPetPipReopen": "Снова подготовить «картинку в картинке»",
+  "@@locale": "ru"
 }

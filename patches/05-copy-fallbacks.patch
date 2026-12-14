@@ -1,8 +1,8 @@
 diff --git a/app/lib/phone/phone_channel.dart b/app/lib/phone/phone_channel.dart
-index f1a3bcf..b31a2af 100644
+index c7edf89a..f2a00fbd 100644
 --- a/app/lib/phone/phone_channel.dart
 +++ b/app/lib/phone/phone_channel.dart
-@@ -914,7 +914,7 @@ enum AppRule {
+@@ -943,7 +943,7 @@ enum AppRule {
  
  /// Labels for well-known packages, used when the native side sends none:
  /// the apps' own names in the app language.
@@ -11,32 +11,11 @@ index f1a3bcf..b31a2af 100644
  
  // l10n:keep-begin the apps' Chinese names (what Chinese systems show)
  const _knownAppLabelsZh = <String, String>{
-diff --git a/app/lib/plugins/seams/adapters/schema_config_adapter.dart b/app/lib/plugins/seams/adapters/schema_config_adapter.dart
-index 78a3d8c..9856b65 100644
---- a/app/lib/plugins/seams/adapters/schema_config_adapter.dart
-+++ b/app/lib/plugins/seams/adapters/schema_config_adapter.dart
-@@ -20,6 +20,7 @@ import '../seat_models.dart';
- import '../seat_planner.dart';
- import '../seat_state.dart';
- import '../slot_catalog.dart';
-+import '../../../state/plugins/plugin_display.dart';
- 
- class SchemaConfigAdapter implements NativeSlotAdapter {
-   const SchemaConfigAdapter();
-@@ -82,7 +83,7 @@ class SchemaConfigSeat extends ConsumerWidget {
-               title: single ? l10n.commonSettings : rowTitle(ns),
-               chevron: true,
-               onTap: () => unawaited(
--                openSettingsPage(context, ns, title: single ? (bundle?.title() ?? occupant.label) : rowTitle(ns)),
-+                openSettingsPage(context, ns, title: single ? (bundle?.titleIn() ?? occupant.label) : rowTitle(ns)),
-               ),
-             ),
-         ],
 diff --git a/app/lib/state/ask_ai.dart b/app/lib/state/ask_ai.dart
-index 4365d14..873b150 100644
+index d0a25276..c7838067 100644
 --- a/app/lib/state/ask_ai.dart
 +++ b/app/lib/state/ask_ai.dart
-@@ -142,7 +142,7 @@ Future<ComposeRequest> askAiQuestionRequest(
+@@ -141,7 +141,7 @@ Future<ComposeRequest> askAiQuestionRequest(
      case GuideRoute.attachment:
        final String page;
        try {
@@ -45,20 +24,8 @@ index 4365d14..873b150 100644
        } catch (_) {
          return fallback;
        }
-diff --git a/app/lib/state/plugins_state.dart b/app/lib/state/plugins_state.dart
-index 4218f22..4ca9ff2 100644
---- a/app/lib/state/plugins_state.dart
-+++ b/app/lib/state/plugins_state.dart
-@@ -18,6 +18,7 @@ import 'android_features.dart';
- import 'app_info.dart';
- import 'connection_state.dart';
- import 'market_sidecar.dart';
-+import 'plugins/plugin_meta_ru.dart';
- 
- export 'market_sidecar.dart';
- import 'read_list_cache.dart';
 diff --git a/app/lib/ui/bots/bot_format.dart b/app/lib/ui/bots/bot_format.dart
-index 00d44ac..53f4673 100644
+index 00d44acf..53f46732 100644
 --- a/app/lib/ui/bots/bot_format.dart
 +++ b/app/lib/ui/bots/bot_format.dart
 @@ -52,7 +52,10 @@ String shortTime(DateTime? time, {DateTime? now}) {
@@ -74,10 +41,10 @@ index 00d44ac..53f4673 100644
    if (value >= 10000) return appL10n.botsCountTenThousand((value / 10000).toStringAsFixed(value >= 100000 ? 0 : 1));
    return '$value';
 diff --git a/app/lib/ui/chat/dsh_ui/dsh_ui_model.dart b/app/lib/ui/chat/dsh_ui/dsh_ui_model.dart
-index 817bf7b..64738c0 100644
+index 1fcbe5e4..44f33fc3 100644
 --- a/app/lib/ui/chat/dsh_ui/dsh_ui_model.dart
 +++ b/app/lib/ui/chat/dsh_ui/dsh_ui_model.dart
-@@ -1308,7 +1308,7 @@ String formatDshUiCompact(double value) {
+@@ -1275,7 +1275,7 @@ String formatDshUiCompact(double value) {
    if (!value.isFinite) return '—';
    final abs = value.abs();
    if (abs >= 1e16) return value.toStringAsExponential(0);
@@ -87,10 +54,10 @@ index 817bf7b..64738c0 100644
        return appL10n.viewUiHundredMillion(formatDshUiNumber(value / 1e9));
      }
 diff --git a/app/lib/ui/chat/empty_state.dart b/app/lib/ui/chat/empty_state.dart
-index 09a43eb..bd98003 100644
+index b0cd8973..43ae9892 100644
 --- a/app/lib/ui/chat/empty_state.dart
 +++ b/app/lib/ui/chat/empty_state.dart
-@@ -385,7 +385,7 @@ class ChatEmptyState extends StatelessWidget {
+@@ -387,7 +387,7 @@ class ChatEmptyState extends StatelessWidget {
                    padding: EdgeInsets.only(top: compact ? 14 : 24),
                    child: _CollapsibleSuggestions(
                      editorial: editorial,
@@ -100,10 +67,10 @@ index 09a43eb..bd98003 100644
                    ),
                  )
 diff --git a/app/lib/ui/chat/tool_view.dart b/app/lib/ui/chat/tool_view.dart
-index 2b7f7bb..40cc811 100644
+index a07dfcde..19dbd079 100644
 --- a/app/lib/ui/chat/tool_view.dart
 +++ b/app/lib/ui/chat/tool_view.dart
-@@ -544,9 +544,9 @@ extension PhoneResultText on DshPhoneResult {
+@@ -590,9 +590,9 @@ extension PhoneResultText on DshPhoneResult {
        'unsupported' => appL10n.systemActionsResultUnsupported,
        'not_foreground' => appL10n.systemActionsResultOffScreen,
        'native_unavailable' || 'owner_retired' || 'closed' => appL10n.systemActionsResultUnavailable,
@@ -115,30 +82,8 @@ index 2b7f7bb..40cc811 100644
      },
    };
  }
-diff --git a/app/lib/ui/engine_settings/namespace_copy.dart b/app/lib/ui/engine_settings/namespace_copy.dart
-index 3858df6..9b142ff 100644
---- a/app/lib/ui/engine_settings/namespace_copy.dart
-+++ b/app/lib/ui/engine_settings/namespace_copy.dart
-@@ -14,7 +14,7 @@ import 'plugin_namespace_copy_zh.dart';
- 
- /// Page titles of namespaces (the generated form's fallback title).
- Map<String, String> get namespaceTitles => <String, String>{
--  if (!AppLocale.isEnglish) ...pluginNamespaceTitlesZh,
-+  if (AppLocale.isChinese) ...pluginNamespaceTitlesZh,
-   'subagent': appL10n.engineSubagentTitle,
-   'subagent-model-selection-settings': appL10n.engineSubagentModelsTitle,
-   'agent-loop': appL10n.engineAgentLoopTitle,
-@@ -49,7 +49,7 @@ const _apiKey = FieldCopy(label: 'API Key');
- 
- /// Copy by namespace, then by dotted field path.
- Map<String, Map<String, FieldCopy>> get namespaceCopy => <String, Map<String, FieldCopy>>{
--  if (!AppLocale.isEnglish) ...pluginNamespaceCopyZh,
-+  if (AppLocale.isChinese) ...pluginNamespaceCopyZh,
-   'subagent': {
-     'maxDepth': FieldCopy(
-       label: appL10n.engineSubagentMaxDepth,
 diff --git a/app/lib/ui/features/feature_catalog.dart b/app/lib/ui/features/feature_catalog.dart
-index e3c3ae2..bda095f 100644
+index 19feb56e..d0e97d3f 100644
 --- a/app/lib/ui/features/feature_catalog.dart
 +++ b/app/lib/ui/features/feature_catalog.dart
 @@ -38,6 +38,7 @@ import '../terminal/terminal_page.dart';
@@ -149,7 +94,7 @@ index e3c3ae2..bda095f 100644
  import 'feature_widgets.dart' show openSessionInChat;
  import 'jobs_page.dart';
  import 'permission_page.dart';
-@@ -489,7 +490,7 @@ FeatureItem pluginPanelFeature(SeatItem item, {List<PluginBundle>? bundles, Seat
+@@ -512,7 +513,7 @@ FeatureItem pluginPanelFeature(SeatItem item, {List<PluginBundle>? bundles, Seat
    final bundle = seatBundleOf(bundles, o.package);
    // The panel's name is on its sidebar entry; `main` itself has none.
    final title = seatEntryTitle(o, inventory: inventory, bundle: bundle);
@@ -159,7 +104,7 @@ index e3c3ae2..bda095f 100644
    final native = inventory?.nativePanel(o.package, o.cell);
    final page = SeatRequest(slot: Slots.main, placement: SeatPlacement.page, package: o.package, cell: o.cell);
 diff --git a/app/lib/ui/pets/pet_picker.dart b/app/lib/ui/pets/pet_picker.dart
-index 06543e2..bf367ba 100644
+index 06543e2f..bf367bac 100644
 --- a/app/lib/ui/pets/pet_picker.dart
 +++ b/app/lib/ui/pets/pet_picker.dart
 @@ -288,7 +288,7 @@ class _Option extends ConsumerWidget {
@@ -172,7 +117,7 @@ index 06543e2..bf367ba 100644
        selected: selected,
        inMutuallyExclusiveGroup: true,
 diff --git a/app/lib/ui/pets/pet_settings_page.dart b/app/lib/ui/pets/pet_settings_page.dart
-index bc547d7..2d293a9 100644
+index bc547d73..2d293a99 100644
 --- a/app/lib/ui/pets/pet_settings_page.dart
 +++ b/app/lib/ui/pets/pet_settings_page.dart
 @@ -39,7 +39,7 @@ class PetEntryTile extends ConsumerWidget {
@@ -184,53 +129,8 @@ index bc547d7..2d293a9 100644
      return SettingsTile(
        icon: AppIcons.pet,
        tint: tint,
-diff --git a/app/lib/ui/plugins/installed_tab.dart b/app/lib/ui/plugins/installed_tab.dart
-index 4bbe607..e11b604 100644
---- a/app/lib/ui/plugins/installed_tab.dart
-+++ b/app/lib/ui/plugins/installed_tab.dart
-@@ -16,6 +16,7 @@ import '../features/feature_kit.dart';
- import '../features/feature_widgets.dart';
- import '../theme/app_icons.dart';
- import '../theme/theme.dart';
-+import '../../state/plugins/plugin_display.dart';
- import 'plugin_actions.dart';
- import 'plugin_detail_sheet.dart';
- import 'plugin_widgets.dart';
-@@ -193,7 +194,7 @@ class BundleTile extends ConsumerWidget {
-         !readOnly &&
-         !ref.read(pluginListViewProvider).readOnly &&
-         (ref.read(installedPluginsProvider).value?.any((b) => identical(b, bundle)) ?? false);
--    final summary = bundle.summary();
-+    final summary = bundle.summaryIn();
-     final switchable = bundle.readOnlyReason == null && (bundle.installed || bundle.optional);
-     final running = job?.isActive ?? false;
-     // The official market's entry: a newer pinned version, or this one withdrawn.
-@@ -243,7 +244,7 @@ class BundleTile extends ConsumerWidget {
- 
-     // The plugin's own name for people (its native title), else the bundle's.
-     final title = displaySnapshot
--        ? bundle.title(Localizations.localeOf(context).languageCode)
-+        ? bundle.titleIn(Localizations.localeOf(context).languageCode)
-         : ref.watch(nativePluginTitleProvider(bundle.name));
-     return Semantics(
-       button: !readOnly,
-diff --git a/app/lib/ui/plugins/market_tab.dart b/app/lib/ui/plugins/market_tab.dart
-index 7718ab7..490ce0c 100644
---- a/app/lib/ui/plugins/market_tab.dart
-+++ b/app/lib/ui/plugins/market_tab.dart
-@@ -342,8 +342,8 @@ class MarketCard extends ConsumerWidget {
-     final bundles = ref.watch(installedPluginsProvider.select((s) => s.value));
-     final job = ref.watch(pluginInstallsProvider.select((jobs) => jobs[plugin.name]));
-     final status = marketInstallStatus(plugin, bundles);
--    final title = entry.title(locale);
--    final description = entry.summary(locale);
-+    final title = entry.titleIn(locale);
-+    final description = entry.summaryIn(locale);
-     final failed = job != null && job.phase == PluginInstallPhase.failed ? job.failure : null;
-     final line = failed != null ? l10n.pluginsFailureDetails(failed.title) : [?plugin.author, ?description].join(' · ');
-     final badges = [
 diff --git a/app/lib/ui/plugins/native/chat_plugins_sheet.dart b/app/lib/ui/plugins/native/chat_plugins_sheet.dart
-index 0056384..8b96ca2 100644
+index ccc9fb32..076d7ae3 100644
 --- a/app/lib/ui/plugins/native/chat_plugins_sheet.dart
 +++ b/app/lib/ui/plugins/native/chat_plugins_sheet.dart
 @@ -37,6 +37,7 @@ import '../plugin_detail_sheet.dart' show showBundleSheet;
@@ -260,7 +160,7 @@ index 0056384..8b96ca2 100644
                    onTap: () => unawaited(showBundleSheet(context, bundle)),
                  ),
 diff --git a/app/lib/ui/plugins/plugin_actions.dart b/app/lib/ui/plugins/plugin_actions.dart
-index f5b4ea6..cce3132 100644
+index 81198aee..b3b691bf 100644
 --- a/app/lib/ui/plugins/plugin_actions.dart
 +++ b/app/lib/ui/plugins/plugin_actions.dart
 @@ -16,6 +16,7 @@ import 'market_widgets.dart';
@@ -271,7 +171,7 @@ index f5b4ea6..cce3132 100644
  
  /// Install/remove flows shared by the list, the cards and the sheets. They
  /// capture the [ProviderContainer], messenger and root navigator up front so
-@@ -81,7 +82,7 @@ Future<void> updateMarketEntry(BuildContext context, MarketEntry entry, {String?
+@@ -83,7 +84,7 @@ Future<void> updateMarketEntry(BuildContext context, MarketEntry entry, {String?
    if (!identical(container.read(pluginHostProvider), host)) return;
    final ok = await confirmPluginUpdate(
      context,
@@ -280,7 +180,7 @@ index f5b4ea6..cce3132 100644
      bundleName: entry.name,
      from: from,
      to: entry.plugin.latest.version,
-@@ -118,7 +119,7 @@ Future<bool> confirmMarketRisk(BuildContext context, MarketEntry entry) async {
+@@ -120,7 +121,7 @@ Future<bool> confirmMarketRisk(BuildContext context, MarketEntry entry) async {
          builder: (dialog) {
            final theme = Theme.of(dialog);
            return AlertDialog(
@@ -289,7 +189,7 @@ index f5b4ea6..cce3132 100644
              content: SingleChildScrollView(
                child: Column(
                  mainAxisSize: MainAxisSize.min,
-@@ -375,7 +376,7 @@ Future<bool> removePluginBundle(BuildContext context, PluginBundle bundle, {Rout
+@@ -377,7 +378,7 @@ Future<bool> removePluginBundle(BuildContext context, PluginBundle bundle, {Rout
    final host = container.read(pluginHostProvider);
    final generation = host?.client.mux.generation;
    final readyGeneration = host?.client.mux.lastReadyGenerationNumber;
@@ -298,58 +198,8 @@ index f5b4ea6..cce3132 100644
    final colors = DshColors.of(context);
    final ok = await showAppDialog<bool>(
      context: context,
-diff --git a/app/lib/ui/plugins/plugin_detail_sheet.dart b/app/lib/ui/plugins/plugin_detail_sheet.dart
-index 0b3f2ca..ca512d5 100644
---- a/app/lib/ui/plugins/plugin_detail_sheet.dart
-+++ b/app/lib/ui/plugins/plugin_detail_sheet.dart
-@@ -22,6 +22,7 @@ import '../engine_settings/engine_settings_page.dart';
- import '../share_code/plugin_share_sheet.dart';
- import '../theme/app_icons.dart';
- import '../theme/theme.dart';
-+import '../../state/plugins/plugin_display.dart';
- import 'config/plugin_config_entries.dart';
- import 'market_disclaimer.dart';
- import 'market_widgets.dart';
-@@ -115,8 +116,8 @@ class MarketPluginSheet extends ConsumerWidget {
-     final installed = bundles?.where((b) => b.name == plugin.name).firstOrNull;
-     final needsApp = marketNeedsApp(entry, ref.watch(appVersionProvider));
-     final blocked = marketBlockedInstall(entry, installed);
--    final title = entry.title(locale);
--    final description = entry.summary(locale);
-+    final title = entry.titleIn(locale);
-+    final description = entry.summaryIn(locale);
- 
-     Widget? jobView;
-     if (job != null && job.isActive) {
-@@ -408,7 +409,7 @@ class BundleSheet extends ConsumerWidget {
-     final bundle = bundles?.where((b) => b.name == name).firstOrNull ?? initial;
-     final gone = bundles != null && !bundles.any((b) => b.name == name && bundleGroup(b) != BundleGroup.hidden);
-     final job = ref.watch(pluginInstallsProvider.select((jobs) => jobs[name]));
--    final summary = bundle.summary();
-+    final summary = bundle.summaryIn();
-     final error = bundleErrorText(bundle);
-     final canSwitch = bundle.readOnlyReason == null && (bundle.installed || bundle.optional) && !gone;
-     final configSource = ref.watch(pluginConfigProvider);
-@@ -594,7 +595,7 @@ class BundleSheet extends ConsumerWidget {
-                             openSettingsPage(
-                               context,
-                               row.rowId,
--                              title: configurable.length == 1 ? bundle.title() : row.meta?.title?.resolve(),
-+                              title: configurable.length == 1 ? bundle.titleIn() : row.meta?.title?.resolve(),
-                             ),
-                           ),
-                         ),
-@@ -673,7 +674,7 @@ class BundleSheet extends ConsumerWidget {
-         onPressed: job?.isActive ?? false
-             ? null
-             : () => unawaited(
--                runPluginInstall(context, PluginInstallRequest(name: bundle.name, spec: spec, title: bundle.title())),
-+                runPluginInstall(context, PluginInstallRequest(name: bundle.name, spec: spec, title: bundle.titleIn())),
-               ),
-         child: Text(job?.isActive ?? false ? l10n.hubPluginInstalling : l10n.commonInstall),
-       );
 diff --git a/app/lib/ui/plugins/seats/seat_links.dart b/app/lib/ui/plugins/seats/seat_links.dart
-index d4d2bdf..689e799 100644
+index c06c1139..bd371e73 100644
 --- a/app/lib/ui/plugins/seats/seat_links.dart
 +++ b/app/lib/ui/plugins/seats/seat_links.dart
 @@ -16,6 +16,7 @@ import '../../engine_settings/schema_form.dart' show SchemaUnsupportedField;
@@ -369,7 +219,7 @@ index d4d2bdf..689e799 100644
  }
  
  /// What to call [o] where the app lists it: its label, else the label of
-@@ -182,7 +183,7 @@ class SeatWebLink extends ConsumerWidget {
+@@ -183,7 +184,7 @@ class SeatWebLink extends ConsumerWidget {
        );
      }
      final config = o.slot == Slots.bundleConfig || o.slot == Slots.rowConfig;
@@ -379,7 +229,7 @@ index d4d2bdf..689e799 100644
        icon: config ? AppIcons.configure : AppIcons.plugin,
        title: config ? seatConfigTitle(o, bundle: bundle) : name,
 diff --git a/app/lib/ui/settings/appearance/appearance_page.dart b/app/lib/ui/settings/appearance/appearance_page.dart
-index 9d54f27..84bd0fd 100644
+index 9d54f27d..84bd0fd1 100644
 --- a/app/lib/ui/settings/appearance/appearance_page.dart
 +++ b/app/lib/ui/settings/appearance/appearance_page.dart
 @@ -126,7 +126,7 @@ class AppearancePage extends ConsumerWidget {
@@ -392,7 +242,7 @@ index 9d54f27..84bd0fd 100644
            ),
        ],
 diff --git a/app/lib/ui/settings/appearance/theme_studio_colors.dart b/app/lib/ui/settings/appearance/theme_studio_colors.dart
-index 7ab9587..cef57a1 100644
+index 7ab9587b..cef57a10 100644
 --- a/app/lib/ui/settings/appearance/theme_studio_colors.dart
 +++ b/app/lib/ui/settings/appearance/theme_studio_colors.dart
 @@ -322,7 +322,7 @@ class _ThemeStudioColorsSheetState extends State<ThemeStudioColorsSheet> {
@@ -432,7 +282,7 @@ index 7ab9587..cef57a1 100644
      final color = _color.toColor(alpha: _alpha);
      final ink = ThemeData.estimateBrightnessForColor(color) == Brightness.dark && _alpha > 0.5
 diff --git a/app/lib/ui/settings/appearance/theme_studio_controller.dart b/app/lib/ui/settings/appearance/theme_studio_controller.dart
-index 59cc8a9..93cea28 100644
+index 59cc8a99..93cea28f 100644
 --- a/app/lib/ui/settings/appearance/theme_studio_controller.dart
 +++ b/app/lib/ui/settings/appearance/theme_studio_controller.dart
 @@ -34,7 +34,7 @@ enum ThemeImageSlot {
@@ -471,21 +321,8 @@ index 59cc8a9..93cea28 100644
      } on Object {
        fail(_t('读取字体失败。', 'Could not read the font.'));
      }
-diff --git a/app/lib/ui/settings/appearance/theme_studio_controls.dart b/app/lib/ui/settings/appearance/theme_studio_controls.dart
-index 2e927b6..8400835 100644
---- a/app/lib/ui/settings/appearance/theme_studio_controls.dart
-+++ b/app/lib/ui/settings/appearance/theme_studio_controls.dart
-@@ -13,7 +13,7 @@ import '../../common/expand_reveal.dart';
- import '../../theme/app_icons.dart';
- import '../../theme/theme.dart';
- 
--String studioText(String zh, String en) => AppLocale.isEnglish ? en : zh;
-+String studioText(String zh, String en) => AppLocale.isChinese ? zh : en;
- 
- /// One titled group: [basics] always show, [more] sits behind a fold at the bottom.
- class StudioGroup extends StatelessWidget {
 diff --git a/app/lib/ui/settings/appearance/theme_studio_json.dart b/app/lib/ui/settings/appearance/theme_studio_json.dart
-index 5a517ba..d4e6e9f 100644
+index 5a517ba2..d4e6e9fe 100644
 --- a/app/lib/ui/settings/appearance/theme_studio_json.dart
 +++ b/app/lib/ui/settings/appearance/theme_studio_json.dart
 @@ -49,7 +49,7 @@ class _ThemeStudioJsonSheetState extends State<ThemeStudioJsonSheet> with FieldP
@@ -516,7 +353,7 @@ index 5a517ba..d4e6e9f 100644
      final scheme = theme.colorScheme;
      final c = widget.controller;
 diff --git a/app/lib/ui/settings/appearance/theme_studio_preview.dart b/app/lib/ui/settings/appearance/theme_studio_preview.dart
-index 239c90b..64ddead 100644
+index 239c90b1..64ddead6 100644
 --- a/app/lib/ui/settings/appearance/theme_studio_preview.dart
 +++ b/app/lib/ui/settings/appearance/theme_studio_preview.dart
 @@ -69,7 +69,7 @@ class ThemeStudioPreview extends StatefulWidget {
@@ -565,7 +402,7 @@ index 239c90b..64ddead 100644
      final shapes = style.shapes;
      final gutter = shapes.gutter;
 diff --git a/app/lib/ui/settings/appearance/theme_studio_problems.dart b/app/lib/ui/settings/appearance/theme_studio_problems.dart
-index 738feb5..1f55a9d 100644
+index 738feb55..1f55a9dd 100644
 --- a/app/lib/ui/settings/appearance/theme_studio_problems.dart
 +++ b/app/lib/ui/settings/appearance/theme_studio_problems.dart
 @@ -121,7 +121,7 @@ String _plain(String number) => number.replaceFirst(RegExp(r'\.0$'), '');
@@ -578,7 +415,7 @@ index 738feb5..1f55a9d 100644
    if (unknown != null) {
      return english ? 'There is no field called "${unknown[1]}".' : '不认识「${unknown[1]}」这一项。';
 diff --git a/app/lib/ui/settings/media/media_service_detail_page.dart b/app/lib/ui/settings/media/media_service_detail_page.dart
-index 449fefc..b05a0ee 100644
+index 449fefc8..b05a0ee7 100644
 --- a/app/lib/ui/settings/media/media_service_detail_page.dart
 +++ b/app/lib/ui/settings/media/media_service_detail_page.dart
 @@ -46,7 +46,7 @@ class MediaServiceDetailPage extends ConsumerWidget {
@@ -600,7 +437,7 @@ index 449fefc..b05a0ee 100644
      final catalog = ref.watch(mediaCatalogProvider);
      final catalogNote = mediaCatalogNote(catalog, l10n);
 diff --git a/app/lib/ui/settings/media/media_settings_home.dart b/app/lib/ui/settings/media/media_settings_home.dart
-index 3a1d5b1..6781cdc 100644
+index 3a1d5b16..6781cdc2 100644
 --- a/app/lib/ui/settings/media/media_settings_home.dart
 +++ b/app/lib/ui/settings/media/media_settings_home.dart
 @@ -197,7 +197,7 @@ class MediaSettingsHome extends ConsumerWidget {
@@ -622,7 +459,7 @@ index 3a1d5b1..6781cdc 100644
                  onSelect: (value) {
                    if (value is! MediaPreset) return;
 diff --git a/app/lib/ui/settings/search/settings_search.dart b/app/lib/ui/settings/search/settings_search.dart
-index 78d7f1b..dcc181d 100644
+index 1b97f4d7..e1537c77 100644
 --- a/app/lib/ui/settings/search/settings_search.dart
 +++ b/app/lib/ui/settings/search/settings_search.dart
 @@ -118,6 +118,7 @@ List<SearchHit> searchSettings(
@@ -668,10 +505,10 @@ index 78d7f1b..dcc181d 100644
          ));
        }
 diff --git a/app/lib/ui/settings/search/settings_search_page.dart b/app/lib/ui/settings/search/settings_search_page.dart
-index 9f45ae8..16a63ea 100644
+index 3cdd1d44..59942d36 100644
 --- a/app/lib/ui/settings/search/settings_search_page.dart
 +++ b/app/lib/ui/settings/search/settings_search_page.dart
-@@ -256,6 +256,7 @@ final _searchIndexProvider = Provider.autoDispose.family<SettingsSearchIndex, _I
+@@ -270,6 +270,7 @@ final _searchIndexProvider = Provider.autoDispose.family<SettingsSearchIndex, _I
      features: ref.watch(featureSectionsProvider),
      zh: lookupL10n(AppLocale.zhCN),
      en: lookupL10n(AppLocale.en),
@@ -679,29 +516,3 @@ index 9f45ae8..16a63ea 100644
      androidFeatures: key.androidFeatures,
      ios: ref.watch(operatingSystemProvider) == 'ios',
    ),
-diff --git a/app/lib/ui/workshop/workshop_browse.dart b/app/lib/ui/workshop/workshop_browse.dart
-index 906bcb2..3837ea5 100644
---- a/app/lib/ui/workshop/workshop_browse.dart
-+++ b/app/lib/ui/workshop/workshop_browse.dart
-@@ -114,7 +114,7 @@ class _WorkshopBrowseSliverState extends ConsumerState<WorkshopBrowseSliver> {
-                   (WorkshopKindFilter.all, l10n.workshopKindAll),
-                   (WorkshopKindFilter.pet, l10n.workshopKindPet),
-                   (WorkshopKindFilter.companion, l10n.workshopKindCompanion),
--                  (WorkshopKindFilter.theme, AppLocale.isEnglish ? 'Themes' : '主题包'),
-+                  (WorkshopKindFilter.theme, AppLocale.readsEnglish ? 'Themes' : '主题包'),
-                 ])
-                   Padding(
-                     padding: const EdgeInsets.only(right: 8),
-diff --git a/app/lib/ui/workshop/workshop_text.dart b/app/lib/ui/workshop/workshop_text.dart
-index 855781d..b536a6f 100644
---- a/app/lib/ui/workshop/workshop_text.dart
-+++ b/app/lib/ui/workshop/workshop_text.dart
-@@ -80,7 +80,7 @@ String workshopTitleOf(WorkshopMetadata metadata, String languageCode) {
- String workshopKindText(L10n l10n, String kind) => switch (kind) {
-   'pet' => l10n.workshopKindPet,
-   'companion' => l10n.workshopKindCompanion,
--  'theme' => AppLocale.isEnglish ? 'Theme' : '主题包',
-+  'theme' => AppLocale.readsEnglish ? 'Theme' : '主题包',
-   _ => kind,
- };
- 

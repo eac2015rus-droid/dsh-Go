@@ -1,5 +1,5 @@
 diff --git a/app/lib/themes/theme_pack.dart b/app/lib/themes/theme_pack.dart
-index 1e28d76..19aba3f 100644
+index 1e28d767..19aba3f9 100644
 --- a/app/lib/themes/theme_pack.dart
 +++ b/app/lib/themes/theme_pack.dart
 @@ -3,6 +3,7 @@
@@ -160,10 +160,10 @@ index 1e28d76..19aba3f 100644
      ),
    );
 diff --git a/app/lib/ui/settings/appearance/theme_packs_section.dart b/app/lib/ui/settings/appearance/theme_packs_section.dart
-index f0a44ec..0825325 100644
+index 9efcc792..579b4355 100644
 --- a/app/lib/ui/settings/appearance/theme_packs_section.dart
 +++ b/app/lib/ui/settings/appearance/theme_packs_section.dart
-@@ -21,6 +21,7 @@ import '../../theme/app_icons.dart';
+@@ -22,6 +22,7 @@ import '../../theme/app_icons.dart';
  import '../../theme/theme.dart';
  import '../../workshop/workshop_screen.dart';
  import 'theme_studio_sheet.dart';
@@ -171,7 +171,7 @@ index f0a44ec..0825325 100644
  
  export 'theme_studio_sheet.dart' show ThemeStudioSheet;
  
-@@ -70,7 +71,7 @@ class _ThemePacksSectionState extends ConsumerState<ThemePacksSection> {
+@@ -71,7 +72,7 @@ class _ThemePacksSectionState extends ConsumerState<ThemePacksSection> {
  
    Future<void> _importZip() async {
      if (_busy) return;
@@ -180,7 +180,7 @@ index f0a44ec..0825325 100644
      File? zip;
      setState(() => _busy = true);
      try {
-@@ -107,7 +108,7 @@ class _ThemePacksSectionState extends ConsumerState<ThemePacksSection> {
+@@ -108,7 +109,7 @@ class _ThemePacksSectionState extends ConsumerState<ThemePacksSection> {
  
    Future<void> _exportZip(ThemePack pack) async {
      if (_busy) return;
@@ -189,7 +189,7 @@ index f0a44ec..0825325 100644
      setState(() => _busy = true);
      Directory? tempDir;
      try {
-@@ -138,7 +139,7 @@ class _ThemePacksSectionState extends ConsumerState<ThemePacksSection> {
+@@ -139,7 +140,7 @@ class _ThemePacksSectionState extends ConsumerState<ThemePacksSection> {
    }
  
    Future<void> _removePack(ThemePack pack) async {
@@ -198,7 +198,7 @@ index f0a44ec..0825325 100644
      final activeId = ref.read(appearanceProvider).themePackId;
      await ref.read(themeLibraryProvider).remove(pack.id);
      ref.invalidate(userThemesProvider);
-@@ -167,14 +168,14 @@ class _ThemePacksSectionState extends ConsumerState<ThemePacksSection> {
+@@ -168,14 +169,14 @@ class _ThemePacksSectionState extends ConsumerState<ThemePacksSection> {
      if (!mounted) return;
      showBriefNotice(
        context,
@@ -216,7 +216,7 @@ index f0a44ec..0825325 100644
      final activeId = ref.watch(appearanceProvider.select((s) => s.themePackId));
      final userThemes = ref.watch(userThemesProvider).value ?? const <ThemePack>[];
      final workshopAvailable = ref.watch(workshopAvailableProvider);
-@@ -316,13 +317,14 @@ class _ThemePackRow extends StatelessWidget {
+@@ -317,13 +318,14 @@ class _ThemePackRow extends StatelessWidget {
          colors: [top, bottom],
        ),
      };
@@ -234,7 +234,7 @@ index f0a44ec..0825325 100644
  
      return ListPageRow(
 diff --git a/app/lib/ui/settings/appearance/theme_studio_sheet.dart b/app/lib/ui/settings/appearance/theme_studio_sheet.dart
-index 35047f2..8c3d2b5 100644
+index 35047f29..8c3d2b51 100644
 --- a/app/lib/ui/settings/appearance/theme_studio_sheet.dart
 +++ b/app/lib/ui/settings/appearance/theme_studio_sheet.dart
 @@ -19,6 +19,7 @@ import 'theme_studio_groups.dart';
@@ -304,21 +304,8 @@ index 35047f2..8c3d2b5 100644
      final screen = MediaQuery.sizeOf(context).height - MediaQuery.viewPaddingOf(context).top;
      final room = screen - MediaQuery.viewInsetsOf(context).bottom - _reserved;
      if (room < _least) return const SizedBox(height: 4);
-diff --git a/app/lib/ui/theme/accent.dart b/app/lib/ui/theme/accent.dart
-index 4223892..654885f 100644
---- a/app/lib/ui/theme/accent.dart
-+++ b/app/lib/ui/theme/accent.dart
-@@ -274,7 +274,7 @@ class AppAccent {
- 
-   /// 由 [ThemePack] 构造配色:支持细粒度主色、气泡色、光晕与中性色相覆盖。
-   factory AppAccent.fromThemePack(ThemePack pack, {String? label}) {
--    final displayLabel = label ?? pack.displayName(AppLocale.isEnglish ? 'en' : 'zh');
-+    final displayLabel = label ?? pack.displayName(AppLocale.current.languageCode);
-     // Keyed on the seeds, not the id: a pack that extends or forks Paper & Ink keeps its hand-tuned tones.
-     if (pack.palette.seed == ThemePack.paper.palette.seed && pack.palette.seedDark == ThemePack.paper.palette.seedDark) {
-       return AppAccent(
 diff --git a/app/lib/ui/theme/theme_style.dart b/app/lib/ui/theme/theme_style.dart
-index 54f2c6e..d19e627 100644
+index 54f2c6e2..d19e6274 100644
 --- a/app/lib/ui/theme/theme_style.dart
 +++ b/app/lib/ui/theme/theme_style.dart
 @@ -76,7 +76,7 @@ class DshThemeStyle extends ThemeExtension<DshThemeStyle> {
@@ -331,7 +318,7 @@ index 54f2c6e..d19e627 100644
    /// A bundled image, or null for a built-in pack (it has no folder).
    File? assetFile(String? name) {
 diff --git a/app/lib/update/release.dart b/app/lib/update/release.dart
-index 1122000..dcdf9dc 100644
+index 11220006..dcdf9dc8 100644
 --- a/app/lib/update/release.dart
 +++ b/app/lib/update/release.dart
 @@ -298,7 +298,9 @@ Map<String, String> parseSha256Sums(String text) {

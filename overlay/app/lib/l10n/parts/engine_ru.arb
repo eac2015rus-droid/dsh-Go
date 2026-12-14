@@ -367,5 +367,15 @@
   "engineFieldEditOnWeb": "Изменить этот пункт в веб-версии",
   "engineSettingsHostChanged": "Хост изменился. Откройте настройки заново, чтобы редактировать.",
   "engineSecretTargetChanged": "Поле изменилось. Откройте его заново, чтобы редактировать.",
-  "engineSettingsGroupCount": "{count, plural, one{{count} настройка} few{{count} настройки} many{{count} настроек} other{{count} настройки}}"
+  "engineSettingsGroupCount": "{count, plural, one{{count} настройка} few{{count} настройки} many{{count} настроек} other{{count} настройки}}",
+  "engineGeneralFoldedReplies": "Ответы после сворачивания",
+  "engineGeneralFoldedAll": "Все ответы",
+  "engineGeneralFoldedFinal": "Только итоговый ответ",
+  "engineGeneralParallelUploads": "Файлов загружается одновременно",
+  "enginePersonaTitle": "Образ",
+  "enginePersonaPrefix": "Начало образа",
+  "enginePersonaSuffix": "Конец образа",
+  "enginePersonaFooter": "Добавляется в самое начало и в самый конец системной инструкции, со следующего хода. Двойные фигурные скобки ссылаются на переменную; опечатка",
+  "engineActionCards": "Персональные рекомендации",
+  "engineActionCardsHint": "Карточки под ответами"
 }

@@ -258,7 +258,7 @@
   "botsPluginCatalogFailed": "Не удалось открыть каталог плагинов",
   "botsTapRetry": "Нажмите, чтобы повторить",
   "botsFeaturedPlugins": "Рекомендуемые плагины",
-  "botsPluginSource": "Сведения о плагинах от dshfind",
+  "botsPluginSource": "Сведения о плагинах от {source}",
   "botsPromptIdeas": "Попробуйте это",
   "botsUpdates": "Что нового",
   "botsLink": "ссылка",
@@ -288,6 +288,8 @@
   "botsPetDisplayWhen": "Когда показывать",
   "botsPetWhenActive": "Когда активно",
   "botsPetAlways": "Всегда",
+  "botsPetFadeIdle": "Блёкнуть без дела",
+  "botsPetFadeIdleHint": "Когда ничего не происходит, питомец и спутница слегка тускнеют",
   "botsPetOverlayShows": "Показывать в плавающем окне",
   "botsPetOverlayPixel": "Пиксельный питомец",
   "botsPetOverlayCompanion": "Компаньон из комнаты",
@@ -432,5 +434,13 @@
   "botsMobileUnsupportedTitle": "DS Bot пока не работает на телефоне",
   "botsMobileApiRequired": "Пока пользуйтесь им в DSH Web",
   "botsMobileApiMissing": "На телефоне пока недоступно. Пока пользуйтесь в DSH Web",
-  "botsCreationConnectionChanged": "Подключение изменилось. Откройте форму заново, чтобы создать на текущем хосте."
+  "botsCreationConnectionChanged": "Подключение изменилось. Откройте форму заново, чтобы создать на текущем хосте.",
+  "botsTeamModeOff": "Режим команды выключен для этой беседы",
+  "botsTeamModeHint": "Когда он включён, ведущий агент может подключать соратников и делить работу, а доска задач у них общая.",
+  "botsTeamModeKept": "Прежние соратники и задачи остались.",
+  "botsTeamModeOn": "Включить режим команды",
+  "botsTeamModeTurnOff": "Выключить режим команды",
+  "botsTeamModeOffDone": "Режим команды выключен. Соратники и задачи сохранены",
+  "botsTeamModeFailed": "Не переключилось. Попробуйте ещё раз",
+  "botsTeamModeUnsupported": "Это подключение пока не умеет переключать режим команды"
 }

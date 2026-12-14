@@ -41,5 +41,7 @@
   "workshopInstalledRemoveNoReinstall": "Сейчас его нет в мастерской, поэтому вернуть потом может не получиться.",
   "workshopInstalledRemovedRefreshIssue": "Удалено, но список не обновился. Потяните вниз, чтобы обновить.",
   "workshopInstalledRemovedLocalIssue": "Удалено, но не везде обновилось. Откройте приложение заново, чтобы синхронизировать.",
-  "workshopInstalledDismissFailure": "Понятно"
+  "workshopInstalledDismissFailure": "Понятно",
+  "workshopInstalledShareSetup": "Поделиться моей сборкой",
+  "workshopInstalledShareSetupHint": "Поделиться установленными работами из мастерской и плагинами одним кодом"
 }

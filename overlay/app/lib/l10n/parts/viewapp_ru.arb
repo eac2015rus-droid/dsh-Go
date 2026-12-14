@@ -1,0 +1,22 @@
+{
+  "viewAppUntitled": "Мини-приложение",
+  "viewAppStreaming": "Пишу мини-приложение",
+  "viewAppWriting": "Пишу",
+  "viewAppLines": "{count, plural, one{1 строка} few{{count} строки} many{{count} строк} other{{count} строки}}",
+  "viewAppIncomplete": "Мини-приложение не было дописано",
+  "viewAppTooLarge": "Это мини-приложение весит {size} КБ — больше предела {limit} КБ, поэтому оно не запустилось",
+  "viewAppUnsupported": "Мини-приложения на этом устройстве не работают. Вот его исходный код.",
+  "viewAppStarting": "Запускаю мини-приложение",
+  "viewAppTapToRun": "Нажмите, чтобы запустить",
+  "viewAppInFullscreen": "Работает на весь экран",
+  "viewAppFullscreen": "Во весь экран",
+  "viewAppReload": "Запустить снова",
+  "viewAppSource": "Исходный код",
+  "viewAppClosed": "Мини-приложение остановлено",
+  "viewAppErrors": "{count, plural, one{{count} ошибка} few{{count} ошибки} many{{count} ошибок} other{{count} ошибки}}",
+  "viewAppFix": "Попросить ИИ исправить",
+  "viewAppFixMessage": "Мини-приложение «{title}» столкнулось с ошибками:\n{errors}\nИсправь их и пришли полный dsh-app снова.",
+  "viewAppOpenLink": "Открыть {host} в браузере?",
+  "viewAppOk": "ОК",
+  "viewAppLeft": "Приложение пыталось покинуть свою страницу и было загружено заново"
+}

@@ -1,0 +1,9 @@
+{
+  "viewFullOpen": "Открыть во весь экран",
+  "viewFullReset": "Сбросить вид",
+  "viewFullPlotHint": "Щипок — масштаб · перетаскивание — сдвиг · двойное нажатие — сброс",
+  "viewFullChartHint": "Щипок — масштаб · смахивание — прокрутка",
+  "viewFullChart": "Диаграмма",
+  "viewFullPlot": "График",
+  "viewFullTable": "Таблица"
+}

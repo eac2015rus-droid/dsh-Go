@@ -1,8 +1,8 @@
 diff --git a/app/lib/plugins/native/native_state.dart b/app/lib/plugins/native/native_state.dart
-index afadebd8..44fff44e 100644
+index 42706569..c346a178 100644
 --- a/app/lib/plugins/native/native_state.dart
 +++ b/app/lib/plugins/native/native_state.dart
-@@ -30,6 +30,8 @@ import '../../state/locale_state.dart';
+@@ -29,6 +29,8 @@ import '../../state/locale_state.dart';
  import '../../state/plugins_state.dart';
  import '../../ui_config/ui_config_ignores.dart' show uiHostKey;
  import '../../ui/chat/dsh_ui/dsh_ui_model.dart' show dshUiPluginComponents;
@@ -11,7 +11,7 @@ index afadebd8..44fff44e 100644
  import 'native_model.dart';
  import 'native_platform.dart';
  
-@@ -52,7 +54,11 @@ final nativeLocaleProvider = Provider<String>((ref) {
+@@ -51,7 +53,11 @@ final nativeLocaleProvider = Provider<String>((ref) {
      ref.onDispose(() => binding.removeObserver(observer));
    }
    final locale = AppLocale.resolve(chosen, binding.platformDispatcher.locales);
@@ -24,7 +24,7 @@ index afadebd8..44fff44e 100644
  });
  
  class _SystemLocales with WidgetsBindingObserver {
-@@ -217,11 +223,11 @@ final nativeContributionsProvider = Provider<NativeContributions>((ref) {
+@@ -216,11 +222,12 @@ final nativeContributionsProvider = Provider<NativeContributions>((ref) {
  /// package name.
  final nativePluginTitleProvider = Provider.family<String, String>((ref, package) {
    final declared = ref.watch(nativeContributionsProvider.select((c) => c.plugin(package)?.title?.trim()));
@@ -33,13 +33,35 @@ index afadebd8..44fff44e 100644
    final bundle = ref.watch(
      installedPluginsProvider.select((s) => s.value?.where((b) => b.name == package).firstOrNull),
    );
--  return bundle?.title() ?? package;
-+  return bundle?.titleIn() ?? package;
+-  return bundle?.title(ref.watch(nativeLocaleProvider)) ?? package;
++  final title = declared != null && declared.isNotEmpty ? (russianPluginText(declared) ?? declared) : null;
++  return title ?? russianPluginText(bundle?.titleIn()) ?? bundle?.titleIn() ?? package;
  });
  
  // ── Stream ───────────────────────────────────────────────────────────────────
+diff --git a/app/lib/plugins/seams/adapters/schema_config_adapter.dart b/app/lib/plugins/seams/adapters/schema_config_adapter.dart
+index 1a56ba0f..407c601d 100644
+--- a/app/lib/plugins/seams/adapters/schema_config_adapter.dart
++++ b/app/lib/plugins/seams/adapters/schema_config_adapter.dart
+@@ -22,6 +22,7 @@ import '../seat_models.dart';
+ import '../seat_planner.dart';
+ import '../seat_state.dart';
+ import '../slot_catalog.dart';
++import '../../../state/plugins/plugin_display.dart';
+ 
+ class SchemaConfigAdapter implements NativeSlotAdapter {
+   const SchemaConfigAdapter();
+@@ -85,7 +86,7 @@ class SchemaConfigSeat extends ConsumerWidget {
+               title: single ? l10n.commonSettings : rowTitle(ns),
+               chevron: true,
+               onTap: () => unawaited(
+-                openSettingsPage(context, ns, title: single ? (bundle?.title(locale) ?? occupant.label) : rowTitle(ns)),
++                openSettingsPage(context, ns, title: single ? (bundle?.titleIn() ?? occupant.label) : rowTitle(ns)),
+               ),
+             ),
+         ],
 diff --git a/app/lib/state/engine_settings_state.dart b/app/lib/state/engine_settings_state.dart
-index faa6861b..c7df2f01 100644
+index 04ae9722..046cdf09 100644
 --- a/app/lib/state/engine_settings_state.dart
 +++ b/app/lib/state/engine_settings_state.dart
 @@ -19,7 +19,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -52,7 +74,7 @@ index faa6861b..c7df2f01 100644
  import 'plugins_state.dart';
  
  export 'package:dsh_client/dsh_client.dart'
-@@ -1099,6 +1101,17 @@ String? chineseText(LocalizedText? text) {
+@@ -1098,6 +1100,17 @@ String? chineseText(LocalizedText? text) {
    return plain != null && _cjk.hasMatch(plain) ? plain.trim() : null;
  }
  
@@ -70,7 +92,7 @@ index faa6861b..c7df2f01 100644
  /// The inventory joined with the bundle list: titles in Chinese, the bundle
  /// and version each entry comes from. Pure for testing.
  ({List<InventoryItem> global, Map<String, List<InventoryItem>> presets}) inventoryItems(
-@@ -1117,13 +1130,28 @@ String? chineseText(LocalizedText? text) {
+@@ -1116,13 +1129,28 @@ String? chineseText(LocalizedText? text) {
        }
        return (source: null, bundle: null, version: null);
      }
@@ -101,7 +123,7 @@ index faa6861b..c7df2f01 100644
  
    final providedBy = <String, List<String>>{};
    for (final preset in inventory.presets) {
-@@ -1142,8 +1170,8 @@ String? chineseText(LocalizedText? text) {
+@@ -1141,8 +1169,8 @@ String? chineseText(LocalizedText? text) {
            entryId: e.entryId,
            moduleName: e.moduleName,
            title: titleOf(e.meta, e.moduleName),
@@ -112,7 +134,7 @@ index faa6861b..c7df2f01 100644
            icon: e.meta?.icon,
            status: inventoryStatus(enabled: e.enabled, fiberPhase: e.fiberPhase),
            source: from.source,
-@@ -1164,8 +1192,8 @@ String? chineseText(LocalizedText? text) {
+@@ -1163,8 +1191,8 @@ String? chineseText(LocalizedText? text) {
                entryId: row.entryId ?? row.moduleName,
                moduleName: row.moduleName,
                title: titleOf(row.meta, row.moduleName),
@@ -124,10 +146,10 @@ index faa6861b..c7df2f01 100644
                status: inventoryStatus(enabled: row.enabled, fiberPhase: row.fiberPhase, conditional: row.conditional),
                source: from.source,
 diff --git a/app/lib/state/plugins/plugin_market.dart b/app/lib/state/plugins/plugin_market.dart
-index 3418ac86..14296cde 100644
+index 89414a8a..d62d8501 100644
 --- a/app/lib/state/plugins/plugin_market.dart
 +++ b/app/lib/state/plugins/plugin_market.dart
-@@ -118,6 +118,19 @@ class MarketEntry {
+@@ -443,6 +443,19 @@ class MarketEntry {
    /// The sidecar's summary in [locale], else the index's description.
    String? summary([String locale = 'zh']) => listing?.summary?.resolve(locale) ?? plugin.displayDescription(locale);
  
@@ -144,12 +166,12 @@ index 3418ac86..14296cde 100644
 +    return russianMetaFor(name, tag)?.summary ?? summary(tag);
 +  }
 +
-   static String _haystack(MarketPlugin p, DshGoListing? listing) => [
-     p.name,
-     ...?p.title?.all,
-@@ -188,13 +201,17 @@ final marketCatalogProvider = FutureProvider<MarketCatalog>((ref) async {
+   static String _haystack(
+     MarketPlugin p,
+     MarketDeclaration? category,
+@@ -554,13 +567,17 @@ final marketCatalogProvider = FutureProvider<MarketCatalog>((ref) {
  
- /// The official market (docs/design/plugin-market.md): a format-1 index with
+ /// The official market (docs/design/plugin-seams.md): a format-1 index with
  /// one pinned version per plugin, and the DSH Go sidecar (`dsh-go.json`)
 -/// beside it, read from [officialMarketBases]. Wherever it was read, the
 -/// index is the Worker's (this URL resolves its links).
@@ -171,7 +193,7 @@ index 3418ac86..14296cde 100644
  
  /// How long the copy on the phone is used without asking the server.
  const officialMarketFresh = Duration(hours: 6);
-@@ -302,7 +319,6 @@ Future<MarketCatalog> fetchOfficialMarket({MarketFileFetcher get = fetchMarketFi
+@@ -668,7 +685,6 @@ Future<MarketCatalog> fetchOfficialMarket({MarketFileFetcher get = fetchMarketFi
    }
    if (copy != null) return _officialCatalog(copy.index, parseMarketSidecarText(copy.sidecar));
    if (_notPublished(failure)) {
@@ -179,7 +201,7 @@ index 3418ac86..14296cde 100644
    }
    throw failure!;
  }
-@@ -389,7 +405,7 @@ PluginInstallRequest marketInstallRequest(MarketEntry entry, {bool replace = fal
+@@ -762,7 +778,7 @@ PluginInstallRequest marketInstallRequest(MarketEntry entry, {bool replace = fal
      name: plugin.name,
      spec: target.spec,
      registry: target.registry,
@@ -188,11 +210,68 @@ index 3418ac86..14296cde 100644
      published: latest.published,
      replaceInstalled: replace,
      integrity: integrity == null ? null : (version: latest.version, integrity: integrity),
+diff --git a/app/lib/state/plugins_state.dart b/app/lib/state/plugins_state.dart
+index 6b01bb7b..b46ead16 100644
+--- a/app/lib/state/plugins_state.dart
++++ b/app/lib/state/plugins_state.dart
+@@ -20,6 +20,7 @@ import 'app_info.dart';
+ import 'connection_state.dart';
+ import 'market_sidecar.dart';
+ import 'market_stats.dart';
++import 'plugins/plugin_meta_ru.dart';
+ 
+ export 'market_sidecar.dart';
+ export 'market_stats.dart' show MarketSort;
+diff --git a/app/lib/ui/plugins/installed_tab.dart b/app/lib/ui/plugins/installed_tab.dart
+index 25fe7672..c6e7ff7c 100644
+--- a/app/lib/ui/plugins/installed_tab.dart
++++ b/app/lib/ui/plugins/installed_tab.dart
+@@ -17,6 +17,7 @@ import '../features/feature_widgets.dart';
+ import '../theme/app_icons.dart';
+ import '../theme/theme.dart';
+ import 'connectors_page.dart';
++import '../../state/plugins/plugin_display.dart';
+ import 'plugin_actions.dart';
+ import 'plugin_detail_sheet.dart';
+ import 'plugin_widgets.dart';
+@@ -195,7 +196,7 @@ class BundleTile extends ConsumerWidget {
+         !readOnly &&
+         !ref.read(pluginListViewProvider).readOnly &&
+         (ref.read(installedPluginsProvider).value?.any((b) => identical(b, bundle)) ?? false);
+-    final summary = bundle.summary(ref.watch(nativeLocaleProvider));
++    final summary = bundle.summaryIn();
+     final switchable = bundle.readOnlyReason == null && (bundle.installed || bundle.optional);
+     final running = job?.isActive ?? false;
+     // The official market's entry: a newer pinned version, or this one withdrawn.
+@@ -245,7 +246,7 @@ class BundleTile extends ConsumerWidget {
+ 
+     // The plugin's own name for people (its native title), else the bundle's.
+     final title = displaySnapshot
+-        ? bundle.title(Localizations.localeOf(context).languageCode)
++        ? bundle.titleIn(Localizations.localeOf(context).languageCode)
+         : ref.watch(nativePluginTitleProvider(bundle.name));
+     return Semantics(
+       button: !readOnly,
+diff --git a/app/lib/ui/plugins/market_tab.dart b/app/lib/ui/plugins/market_tab.dart
+index f564e46a..0a2f0c27 100644
+--- a/app/lib/ui/plugins/market_tab.dart
++++ b/app/lib/ui/plugins/market_tab.dart
+@@ -624,8 +624,8 @@ class MarketCard extends ConsumerWidget {
+     final itemStats = ref.watch(marketItemStatsProvider(target));
+     final liked = ref.watch(marketEngagementProvider.select((e) => e.isLiked(target)));
+     final status = marketInstallStatus(plugin, bundles);
+-    final title = entry.title(locale);
+-    final description = entry.summary(locale);
++    final title = entry.titleIn(locale);
++    final description = entry.summaryIn(locale);
+     final categoryTitle = entry.categoryTitleIn(locale);
+     final failed = job != null && job.phase == PluginInstallPhase.failed ? job.failure : null;
+     final line = failed != null
 diff --git a/app/lib/ui/plugins/native/composer_strip.dart b/app/lib/ui/plugins/native/composer_strip.dart
-index 7f01f620..661c9ba2 100644
+index e4a9bb76..16d47747 100644
 --- a/app/lib/ui/plugins/native/composer_strip.dart
 +++ b/app/lib/ui/plugins/native/composer_strip.dart
-@@ -19,6 +19,7 @@ import '../../../state/plugins_state.dart';
+@@ -18,6 +18,7 @@ import '../../../state/plugins_state.dart';
  import '../../pets/pet_perch.dart';
  import '../../theme/theme.dart';
  import '../plugin_widgets.dart' show PluginAvatar;
@@ -200,7 +279,7 @@ index 7f01f620..661c9ba2 100644
  import 'native_panel.dart';
  import 'native_taps.dart';
  import 'native_tone.dart';
-@@ -143,7 +144,7 @@ class ComposerStrip extends ConsumerWidget {
+@@ -142,7 +143,7 @@ class ComposerStrip extends ConsumerWidget {
    final data = state.data;
    final map = data is Map ? data : null;
    final raw = map == null ? strip.text : (map['text'] is String ? map['text'] as String : null);
@@ -209,3 +288,53 @@ index 7f01f620..661c9ba2 100644
    final runes = text.runes.toList();
    final cut = runes.length <= NativeLimits.stripTextMax
        ? text
+diff --git a/app/lib/ui/plugins/plugin_detail_sheet.dart b/app/lib/ui/plugins/plugin_detail_sheet.dart
+index 7b8b1807..1555ae84 100644
+--- a/app/lib/ui/plugins/plugin_detail_sheet.dart
++++ b/app/lib/ui/plugins/plugin_detail_sheet.dart
+@@ -23,6 +23,7 @@ import '../engine_settings/engine_settings_page.dart';
+ import '../share_code/plugin_share_sheet.dart';
+ import '../theme/app_icons.dart';
+ import '../theme/theme.dart';
++import '../../state/plugins/plugin_display.dart';
+ import 'config/plugin_config_entries.dart';
+ import 'connector_accounts.dart';
+ import 'engagement_widgets.dart';
+@@ -119,8 +120,8 @@ class MarketPluginSheet extends ConsumerWidget {
+     final installed = bundles?.where((b) => b.name == plugin.name).firstOrNull;
+     final needsApp = marketNeedsApp(entry, ref.watch(appVersionProvider));
+     final blocked = marketBlockedInstall(entry, installed);
+-    final title = entry.title(locale);
+-    final description = entry.summary(locale);
++    final title = entry.titleIn(locale);
++    final description = entry.summaryIn(locale);
+     final target = pluginStatsTarget(plugin.name);
+     final itemStats = ref.watch(marketItemStatsProvider(target));
+ 
+@@ -449,7 +450,7 @@ class BundleSheet extends ConsumerWidget {
+     final bundle = bundles?.where((b) => b.name == name).firstOrNull ?? initial;
+     final gone = bundles != null && !bundles.any((b) => b.name == name && bundleGroup(b) != BundleGroup.hidden);
+     final job = ref.watch(pluginInstallsProvider.select((jobs) => jobs[name]));
+-    final summary = bundle.summary(ref.watch(nativeLocaleProvider));
++    final summary = bundle.summaryIn();
+     final error = bundleErrorText(bundle);
+     final canSwitch = bundle.readOnlyReason == null && (bundle.installed || bundle.optional) && !gone;
+     final configSource = ref.watch(pluginConfigProvider);
+@@ -645,7 +646,7 @@ class BundleSheet extends ConsumerWidget {
+                             openSettingsPage(
+                               context,
+                               row.rowId,
+-                              title: configurable.length == 1 ? bundle.title() : row.meta?.title?.resolve(),
++                              title: configurable.length == 1 ? bundle.titleIn() : row.meta?.title?.resolve(),
+                             ),
+                           ),
+                         ),
+@@ -724,7 +725,7 @@ class BundleSheet extends ConsumerWidget {
+         onPressed: job?.isActive ?? false
+             ? null
+             : () => unawaited(
+-                runPluginInstall(context, PluginInstallRequest(name: bundle.name, spec: spec, title: bundle.title())),
++                runPluginInstall(context, PluginInstallRequest(name: bundle.name, spec: spec, title: bundle.titleIn())),
+               ),
+         child: Text(job?.isActive ?? false ? l10n.hubPluginInstalling : l10n.commonInstall),
+       );

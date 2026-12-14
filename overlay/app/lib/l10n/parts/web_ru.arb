@@ -39,5 +39,6 @@
   "webTargetCordisMissing": "Не удалось найти панель Cordis. Возможно, плагин был удалён.",
   "webTargetNewChatFailed": "Не удалось создать чат. Вы на главной странице DSH Web.",
   "webTargetPageFailed": "Не удалось открыть эту страницу. Вы на главной странице DSH Web.",
-  "webConnectHostFirst": "Подключитесь к «{name}», чтобы открыть DSH Web"
+  "webConnectHostFirst": "Подключитесь к «{name}», чтобы открыть DSH Web",
+  "webTargetTabMissing": "Не удалось найти эту вкладку. Возможно, её плагин выключен."
 }

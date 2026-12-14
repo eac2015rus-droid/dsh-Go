@@ -1,0 +1,22 @@
+{
+  "viewUiTimerStart": "Запустить",
+  "viewUiTimerPause": "Пауза",
+  "viewUiTimerResume": "Продолжить",
+  "viewUiTimerReset": "Сбросить",
+  "viewUiTimerPaused": "Пауза",
+  "viewUiTimerDone": "Время вышло",
+  "viewUiTimerDays": "{count, plural, one{день} few{дня} many{дней} other{дня}}",
+  "viewUiTimerLeftTitle": "Обратный отсчёт",
+  "viewUiTimerSinceTitle": "С момента",
+  "viewUiTimerLeft": "осталось {days, plural, one{1 день} few{{days} дня} many{{days} дней} other{{days} дня}} {rest}",
+  "viewUiTimerSince": "{days, plural, one{1 день} few{{days} дня} many{{days} дней} other{{days} дня}} {rest} назад",
+  "viewUiTimerUntil": "Обратному отсчёту нужна читаемая дата (например, 2026-12-31T00:00:00+08:00)",
+  "viewUiTimerSeconds": "Таймер работает от 1 секунды до 1 дня",
+  "viewUiSummaryTimer": "Таймер: {value}",
+  "viewUiChecklistFirst": "Показаны первые {limit} элементов",
+  "viewUiChecklistProgress": "{done}/{total}",
+  "viewUiChecklistAllDone": "Всё готово",
+  "viewUiChecklistClear": "Снять отметки",
+  "viewUiSummaryChecklist": "Чек-лист: {value}",
+  "viewUiSummaryApp": "[Мини-приложение] {value}"
+}
