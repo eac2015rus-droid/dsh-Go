@@ -5,7 +5,7 @@
 # the three checks that decide whether the overlay still fits:
 #
 #   1. do the patches still apply?          scripts/sync.sh --check
-#   2. is every upstream string translated? l10n_merge.py --check --locale ru
+#   2. is every upstream string translated? l10n_merge.py --check
 #   3. what exactly is new?                 l10n_catalog.py plan
 #
 # When everything passes it commits the new commit into upstream.txt, and the
@@ -79,7 +79,7 @@ jobs:
         continue-on-error: true
         run: |
           cd /tmp/dsh-build/app
-          python3 tool/l10n_merge.py --check --locale ru 2>&1 | tee /tmp/l10n.txt | tail -40
+          python3 tool/l10n_merge.py --check 2>&1 | tee /tmp/l10n.txt | tail -40
 
       - name: What changed
         if: steps.assemble.outcome == 'success'

@@ -1,10 +1,11 @@
 /// Russian names for the plugin bundles the app shows on its Plugins screen.
 ///
-/// The engine ships `locale/ru.json` for most official bundles, but the three
-/// on-demand ones have no Russian file at all, and a few of the shipped titles
-/// read badly («Ральф петли», «DSH значок навыка»). This table answers for
-/// Russian without waiting for the engine: the app looks a bundle up by package
-/// name first and falls back to whatever the host sent.
+/// The engine ships `locale/ru.json` for its packages, but those files are
+/// machine-written: «Ральф петли», «DSH значок навыка», «Заголовки, следующие
+/// за разговором» — and a few packages have no Russian at all (the on-demand
+/// subagents, third-party entries). This table answers for Russian without
+/// waiting for the engine: the app looks a bundle up by package name first and
+/// falls back to whatever the host sent.
 ///
 /// Copy only: nothing here changes behaviour, only how a bundle is named.
 library;
@@ -23,10 +24,14 @@ PluginMetaRu? russianMetaFor(String packageName, String locale) =>
     locale.startsWith('ru') ? pluginMetaRu[packageName] : null;
 
 const pluginMetaRu = <String, PluginMetaRu>{
-  // Official optional bundles (also carry locale/ru.json in the engine).
-  '@deepseek-ai/dsh-personalized-recommendations': PluginMetaRu(
-    'Персональные рекомендации',
-    'Предлагает под ответом карточки того, что вам нужно от DSH: страницу, небольшой инструмент или встроенный плагин.',
+  // Official optional bundles.
+  '@deepseek-ai/dsh-timeline': PluginMetaRu(
+    'Таймлайн',
+    'Заменяет список дел в долгих беседах: агент ведёт дерево задач и показывает прогресс с отчётами.',
+  ),
+  '@deepseek-ai/dsh-office-frame-forwarding-bundle': PluginMetaRu(
+    'Просмотр Office без правок',
+    'Экспериментальный нативный предпросмотр документов Word, Excel и PowerPoint. По умолчанию выключен; работает только на компьютере.',
   ),
   '@deepseek-ai/dsh-experimental-session-search': PluginMetaRu(
     'Поиск по беседам',
@@ -42,19 +47,19 @@ const pluginMetaRu = <String, PluginMetaRu>{
   ),
   '@deepseek-ai/dsh-experimental-badge-skill-bundle': PluginMetaRu(
     'Навык «Сделано в DSH»',
-    'Позволяет агенту ставить отметку «powered by dsh» в документах, pull request и других результатах.',
+    'Позволяет агенту ставить отметку «powered by DSH» в документах, pull request и других результатах.',
   ),
   '@deepseek-ai/dsh-experimental-session-titles-bundle': PluginMetaRu(
     'Заголовки по беседе',
     'Составляет название беседы по всем вашим сообщениям и обновляет его, когда меняется основная задача.',
   ),
-  '@deepseek-ai/dsh-experimental-agent-team-profile': PluginMetaRu(
-    'Команды агентов',
-    'Агент делит работу между участниками команды, ведёт общую доску задач и отчитывается по ней.',
-  ),
   '@deepseek-ai/dsh-experimental-voice-input-bundle': PluginMetaRu(
     'Голосовой ввод',
-    'Локальная расшифровка речи через SenseVoice; при первом запуске скачивает зависимости.',
+    'Диктуйте голосом: распознавание через облако DeepSeek (по аккаунту или ключу API) или локально через SenseVoice.',
+  ),
+  '@deepseek-ai/dsh-read-aloud-bundle': PluginMetaRu(
+    'Чтение вслух',
+    'Читает ответы ассистента голосом через облачный синтез речи DeepSeek (по аккаунту или ключу API). Оплата — за каждый символ.',
   ),
   '@deepseek-ai/dsh-experimental-cot-translation-bundle': PluginMetaRu(
     'Перевод рассуждений',
@@ -84,8 +89,21 @@ const pluginMetaRu = <String, PluginMetaRu>{
     'Изменения и рабочие деревья',
     'Держит связанные pull request рядом с беседой: проверки, ревью, диффы и отправка.',
   ),
+  '@deepseek-ai/dsh-session-auto-resume': PluginMetaRu(
+    'Продолжение после перезапуска',
+    'После перезапуска продолжает беседы, в которых агент ещё работал. Каждая начинается новым ходом с вызовом модели; если приложение закрылось сразу после запуска, карточка спросит, какие продолжить.',
+  ),
+  '@deepseek-ai/dsh-client-ui-connectors': PluginMetaRu(
+    'Коннекторы',
+    'Добавляет в «Плагины» вкладку «Коннекторы»: посмотреть, установить и открыть официальные коннекторы.',
+  ),
+  '@deepseek-ai/dsh-client-ui-exec-host': PluginMetaRu(
+    'Хост выполнения',
+    'Добавляет в новую беседу выбор места запуска: вызовы инструментов идут на подключённом хосте в выбранной папке.',
+  ),
 
-  // On-demand bundles: no locale/ru.json in the engine at all.
+  // On-demand bundles: the engine catalog carries good Russian, this is the
+  // same wording so the detail sheet reads consistently.
   '@deepseek-ai/dsh-subagent-claude-code': PluginMetaRu(
     'Субагент Claude Code',
     'Отдаёт отдельную задачу Claude Code с его собственной авторизацией и настройками.',
@@ -93,10 +111,6 @@ const pluginMetaRu = <String, PluginMetaRu>{
   '@deepseek-ai/dsh-subagent-codex': PluginMetaRu(
     'Субагент Codex',
     'Отдаёт отдельную задачу Codex с его собственной авторизацией и настройками.',
-  ),
-  '@deepseek-ai/dsh-cua-bundle': PluginMetaRu(
-    'Управление компьютером',
-    'Агент управляет компьютером: смотрит экран и выполняет действия.',
   ),
 
   // Third-party bundles that show up in the Official section.

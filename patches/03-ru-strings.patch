@@ -1,0 +1,39 @@
+diff --git a/app/lib/l10n/parts/phone_skill_ru.arb b/app/lib/l10n/parts/phone_skill_ru.arb
+index c1b09127..e194fe62 100644
+--- a/app/lib/l10n/parts/phone_skill_ru.arb
++++ b/app/lib/l10n/parts/phone_skill_ru.arb
+@@ -122,7 +122,7 @@
+   "phoneSkillDirRight": "вправо",
+   "phoneSkillKeyBack": "Назад",
+   "phoneSkillKeyHome": "Домой",
+-  "phoneSkillKeyEnter": "Enter",
++  "phoneSkillKeyEnter": "Ввод",
+   "phoneSkillConditionGroup": "({text})",
+   "phoneSkillStepPageCap": "{pages, plural, one{, до {pages} страницы} few{, до {pages} страниц} many{, до {pages} страниц} other{, до {pages} страниц}}",
+   "phoneSkillStepScrollIn": "Прокрутить {dir} ({target})",
+diff --git a/app/lib/l10n/parts/remote_ru.arb b/app/lib/l10n/parts/remote_ru.arb
+index 0a2f5ffd..e263f34d 100644
+--- a/app/lib/l10n/parts/remote_ru.arb
++++ b/app/lib/l10n/parts/remote_ru.arb
+@@ -245,7 +245,7 @@
+   "remoteSelfHostedSignInHelp": "Введите адрес сервера, чтобы войти по email и паролю, или переключитесь на него для других способов входа.",
+   "remoteUseServer": "Использовать этот сервер",
+   "remoteServerAddress": "Адрес сервера",
+-  "remoteEmail": "Email",
++  "remoteEmail": "Почта",
+   "remotePassword": "Пароль",
+   "remoteRestoreServer": "Вернуть сервер по умолчанию dsh.r2049.cn",
+   "remoteConsole": "Удалённая консоль",
+diff --git a/app/lib/l10n/parts/state_ru.arb b/app/lib/l10n/parts/state_ru.arb
+index b0912b93..78204936 100644
+--- a/app/lib/l10n/parts/state_ru.arb
++++ b/app/lib/l10n/parts/state_ru.arb
+@@ -318,7 +318,7 @@
+   "stateUiNative": "Нативный",
+   "stateDefaultWorkspace": "Рабочая область по умолчанию",
+   "stateDiagnosticsSaved": "Сохранено в {where}",
+-  "stateDownloadsPrefix": "Downloads/",
++  "stateDownloadsPrefix": "Загрузки/",
+   "stateSharePluginCount": "{count, plural, one{{count} плагин} few{{count} плагина} many{{count} плагинов} other{{count} плагина}}",
+   "stateShareSkillCount": "{count, plural, one{{count} навык} few{{count} навыка} many{{count} навыков} other{{count} навыка}}",
+   "stateShareSettingCount": "{count, plural, one{{count} группа настроек} few{{count} группы настроек} many{{count} групп настроек} other{{count} группы настроек}}",

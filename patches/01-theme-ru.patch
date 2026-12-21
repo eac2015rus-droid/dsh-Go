@@ -1,0 +1,461 @@
+diff --git a/app/lib/l10n/l10n.dart b/app/lib/l10n/l10n.dart
+index 2c6e096d..26c75da7 100644
+--- a/app/lib/l10n/l10n.dart
++++ b/app/lib/l10n/l10n.dart
+@@ -48,6 +48,8 @@ abstract final class AppLocale {
+ 
+   static bool get isEnglish => _locale.languageCode == 'en';
+ 
++  static bool get isRussian => _locale.languageCode == 'ru';
++
+   /// True when bilingual-only (zh/en) content should fall back to English.
+   static bool get usesEnglishFallback => !isChinese;
+ 
+diff --git a/app/lib/themes/theme_pack.dart b/app/lib/themes/theme_pack.dart
+index 9227710c..f018da1e 100644
+--- a/app/lib/themes/theme_pack.dart
++++ b/app/lib/themes/theme_pack.dart
+@@ -3,6 +3,7 @@
+ // crossing the ui/ dependency boundary.
+ 
+ import 'package:flutter/foundation.dart';
++import 'theme_text_ru.dart';
+ 
+ import 'theme_contrast_guard.dart';
+ 
+@@ -112,23 +113,29 @@ String? _imageAsset(Object? value, String path) {
+   return value as String;
+ }
+ 
+-/// Short copy a pack supplies itself. Packs only carry zh and en: Chinese
+-/// reads zh first and every other locale reads en first.
++/// Short copy a pack supplies itself: Chinese, English and (for the built-in
++/// packs) Russian. A locale reads its own text, else English, else Chinese, so
++/// a pack written before Russian existed still reads English, never Chinese,
++/// in a Russian interface.
+ @immutable
+ class ThemeLocalizedText {
+-  const ThemeLocalizedText({this.zh, this.en});
++  const ThemeLocalizedText({this.zh, this.en, this.ru});
+ 
+   final String? zh;
+   final String? en;
++  final String? ru;
+ 
+-  String? resolve(String? languageCode) =>
+-      languageCode == null || languageCode.startsWith('zh') ? (zh ?? en) : (en ?? zh);
++  String? resolve(String? languageCode) {
++    if (languageCode == null || languageCode.startsWith('zh')) return zh ?? en ?? ru;
++    if (languageCode.startsWith('ru')) return ru ?? en ?? zh;
++    return en ?? zh ?? ru;
++  }
+ 
+   static ThemeLocalizedText? parse(Object? raw, String path, int maxRunes) {
+     if (raw == null) return null;
+     if (raw is! Map) throw FormatException('$path must be an object');
+     for (final key in raw.keys) {
+-      if (key != 'zh' && key != 'en') throw FormatException('$path.$key is not supported');
++      if (key != 'zh' && key != 'en' && key != 'ru') throw FormatException('$path.$key is not supported');
+     }
+     String? text(String key) {
+       final v = raw[key];
+@@ -137,18 +144,25 @@ class ThemeLocalizedText {
+       return v as String;
+     }
+ 
+-    final parsed = ThemeLocalizedText(zh: text('zh'), en: text('en'));
+-    if (parsed.zh == null && parsed.en == null) throw FormatException('$path needs zh or en');
++    final parsed = ThemeLocalizedText(zh: text('zh'), en: text('en'), ru: text('ru'));
++    if (parsed.zh == null && parsed.en == null && parsed.ru == null) {
++      throw FormatException('$path needs zh, en or ru');
++    }
+     return parsed;
+   }
+ 
+-  Map<String, Object?> toJson() => {if (zh != null) 'zh': zh, if (en != null) 'en': en};
++  Map<String, Object?> toJson() => {
++    if (zh != null) 'zh': zh,
++    if (en != null) 'en': en,
++    if (ru != null) 'ru': ru,
++  };
+ 
+   @override
+-  bool operator ==(Object other) => other is ThemeLocalizedText && other.zh == zh && other.en == en;
++  bool operator ==(Object other) =>
++      other is ThemeLocalizedText && other.zh == zh && other.en == en && other.ru == ru;
+ 
+   @override
+-  int get hashCode => Object.hash(zh, en);
++  int get hashCode => Object.hash(zh, en, ru);
+ }
+ 
+ @immutable
+@@ -1614,6 +1628,10 @@ class ThemePack {
+   ThemePack sanitizeContrast() => sanitizeThemePackContrast(this);
+ 
+   String displayName([String? languageCode]) {
++    // Russian names live in the overlay, keyed by id: the pack schema is
++    // serialized into theme.json, so a new field would change the format.
++    final russian = languageCode != null && languageCode.startsWith('ru') ? themeTitleRu(id, languageCode) : null;
++    if (russian != null) return russian;
+     if (languageCode != null && !languageCode.startsWith('zh') && titleEn != null && titleEn!.trim().isNotEmpty) {
+       return titleEn!.trim();
+     }
+@@ -1960,7 +1978,7 @@ class ThemePack {
+       turnDivider: ThemeTurnDivider.dots,
+       headingStyle: ThemeHeadingStyle.underline,
+       headerTitleFont: ThemeHeaderTitleFont.heading,
+-      composerHint: ThemeLocalizedText(zh: '落笔…', en: 'Write…'),
++      composerHint: ThemeLocalizedText(zh: '落笔…', en: 'Write…', ru: 'Перо к бумаге…'),
+     ),
+     emptyState: ThemeEmptyStateSpec(
+       layout: ThemeEmptyLayout.centered,
+@@ -1968,7 +1986,7 @@ class ThemePack {
+       heroGlyph: '墨',
+       useReadingFontForGreeting: true,
+       showConnectedSubtitle: false,
+-      greeting: ThemeLocalizedText(zh: '见字如面', en: 'Pen to paper'),
++      greeting: ThemeLocalizedText(zh: '见字如面', en: 'Pen to paper', ru: 'Как при встрече'),
+       suggestionsDisplay: ThemeSuggestionsDisplay.expanded,
+     ),
+   );
+@@ -2079,7 +2097,7 @@ class ThemePack {
+       turnDivider: ThemeTurnDivider.fade,
+       headingStyle: ThemeHeadingStyle.marker,
+       bulletStyle: ThemeBulletStyle.diamond,
+-      composerHint: ThemeLocalizedText(zh: '清风落墨…', en: 'Share a thought…'),
++      composerHint: ThemeLocalizedText(zh: '清风落墨…', en: 'Share a thought…', ru: 'Поделитесь мыслью…'),
+     ),
+     emptyState: ThemeEmptyStateSpec(
+       layout: ThemeEmptyLayout.centered,
+@@ -2088,8 +2106,8 @@ class ThemePack {
+       heroScale: 1.1,
+       useReadingFontForGreeting: true,
+       showConnectedSubtitle: true,
+-      greeting: ThemeLocalizedText(zh: '清风徐来', en: 'A quiet breeze'),
+-      subtitle: ThemeLocalizedText(zh: '慢慢说，不着急', en: 'Take your time'),
++      greeting: ThemeLocalizedText(zh: '清风徐来', en: 'A quiet breeze', ru: 'Лёгкий ветер'),
++      subtitle: ThemeLocalizedText(zh: '慢慢说，不着急', en: 'Take your time', ru: 'Не спешите, я слушаю'),
+       suggestionsDisplay: ThemeSuggestionsDisplay.grid,
+     ),
+   );
+@@ -2206,13 +2224,13 @@ class ThemePack {
+       headerTitleFont: ThemeHeaderTitleFont.code,
+       userLabel: ThemeLocalizedText(en: 'you \$'),
+       assistantLabel: ThemeLocalizedText(en: 'dsh >'),
+-      composerHint: ThemeLocalizedText(zh: '输入点什么…', en: 'type something…'),
++      composerHint: ThemeLocalizedText(zh: '输入点什么…', en: 'type something…', ru: 'введите что-нибудь…'),
+     ),
+     emptyState: ThemeEmptyStateSpec(
+       layout: ThemeEmptyLayout.centered,
+       heroStyle: ThemeHeroStyle.glyph,
+       heroGlyph: '>_',
+-      greeting: ThemeLocalizedText(zh: '就绪', en: 'Ready'),
++      greeting: ThemeLocalizedText(zh: '就绪', en: 'Ready', ru: 'Готово'),
+       suggestionsDisplay: ThemeSuggestionsDisplay.grid,
+     ),
+   );
+@@ -2320,13 +2338,13 @@ class ThemePack {
+       turnDivider: ThemeTurnDivider.fade,
+       headingStyle: ThemeHeadingStyle.marker,
+       bulletStyle: ThemeBulletStyle.diamond,
+-      composerHint: ThemeLocalizedText(zh: '写点什么…', en: 'Write something…'),
++      composerHint: ThemeLocalizedText(zh: '写点什么…', en: 'Write something…', ru: 'Напишите что-нибудь…'),
+     ),
+     emptyState: ThemeEmptyStateSpec(
+       layout: ThemeEmptyLayout.centered,
+       heroStyle: ThemeHeroStyle.whale,
+       heroScale: 1.15,
+-      subtitle: ThemeLocalizedText(zh: '今天想记点什么？', en: 'What would you like to note down?'),
++      subtitle: ThemeLocalizedText(zh: '今天想记点什么？', en: 'What would you like to note down?', ru: 'Что запишем сегодня?'),
+       suggestionsDisplay: ThemeSuggestionsDisplay.grid,
+     ),
+   );
+@@ -2440,7 +2458,7 @@ class ThemePack {
+       turnDivider: ThemeTurnDivider.hairline,
+       headingStyle: ThemeHeadingStyle.underline,
+       bulletStyle: ThemeBulletStyle.square,
+-      composerHint: ThemeLocalizedText(zh: '慢慢聊…', en: 'Take a seat…'),
++      composerHint: ThemeLocalizedText(zh: '慢慢聊…', en: 'Take a seat…', ru: 'Присаживайтесь…'),
+     ),
+     emptyState: ThemeEmptyStateSpec(
+       layout: ThemeEmptyLayout.compact,
+@@ -2448,7 +2466,7 @@ class ThemePack {
+       heroScale: 1.1,
+       useReadingFontForGreeting: true,
+       showConnectedSubtitle: true,
+-      greeting: ThemeLocalizedText(zh: '坐一会儿，慢慢聊', en: 'Stay a while'),
++      greeting: ThemeLocalizedText(zh: '坐一会儿，慢慢聊', en: 'Stay a while', ru: 'Посидите, поговорим'),
+       suggestionsDisplay: ThemeSuggestionsDisplay.expanded,
+     ),
+   );
+diff --git a/app/lib/ui/chat/empty_state.dart b/app/lib/ui/chat/empty_state.dart
+index 31a6a7e0..8f25b2fc 100644
+--- a/app/lib/ui/chat/empty_state.dart
++++ b/app/lib/ui/chat/empty_state.dart
+@@ -18,6 +18,7 @@ import '../theme/theme.dart';
+ import 'empty_actions.dart';
+ import 'widgets/stream_row.dart' show StreamChevron;
+ import 'widgets/whale_tail.dart';
++import '../../../ui/settings/appearance/theme_studio_ru.dart';
+ 
+ /// 一条建议:一枚带色底的线性小图标 + 标题 + 一行说明,点了把 [prompt] 填进输入条
+ /// 或执行自定义 [onTap]（ui.json / 插件 starter）。
+@@ -478,7 +479,7 @@ class ChatEmptyState extends StatelessWidget {
+                   padding: EdgeInsets.only(top: compact ? 14 : 24),
+                   child: _CollapsibleSuggestions(
+                     editorial: editorial,
+-                    label: AppLocale.usesEnglishFallback ? 'Quick start' : '快速上手',
++                    label: AppLocale.isChinese ? '快速上手' : studioRu('Quick start'),
+                     child: _suggestionsBlock(order, tipList, editorial),
+                   ),
+                 )
+diff --git a/app/lib/ui/settings/appearance/appearance_page.dart b/app/lib/ui/settings/appearance/appearance_page.dart
+index 59799aac..6d400f39 100644
+--- a/app/lib/ui/settings/appearance/appearance_page.dart
++++ b/app/lib/ui/settings/appearance/appearance_page.dart
+@@ -31,6 +31,7 @@ import 'launch_screen_section.dart';
+ import 'theme_packs_section.dart';
+ import 'tile_style_picker.dart';
+ import 'wallpaper_section.dart';
++import 'theme_studio_ru.dart';
+ 
+ export 'hue_slider.dart' show HueSlider;
+ 
+@@ -126,7 +127,7 @@ class AppearancePage extends ConsumerWidget {
+         ),
+         if (includeThemePacks)
+           SettingsSection(
+-            title: AppLocale.usesEnglishFallback ? 'Theme Packs & Workshop' : '主题包与创意工坊',
++            title: AppLocale.isChinese ? '主题包与创意工坊' : studioRu('Theme Packs & Workshop'),
+             children: const [ThemePacksSection()],
+           ),
+       ],
+diff --git a/app/lib/ui/settings/appearance/theme_packs_section.dart b/app/lib/ui/settings/appearance/theme_packs_section.dart
+index 2a4fd734..69af80cf 100644
+--- a/app/lib/ui/settings/appearance/theme_packs_section.dart
++++ b/app/lib/ui/settings/appearance/theme_packs_section.dart
+@@ -24,6 +24,7 @@ import '../../theme/app_icons.dart';
+ import '../../theme/theme.dart';
+ import '../../workshop/workshop_screen.dart';
+ import 'theme_studio_sheet.dart';
++import '../../../themes/theme_text_ru.dart';
+ 
+ export 'theme_studio_sheet.dart' show ThemeStudioSheet;
+ 
+@@ -213,7 +214,7 @@ class _ThemePacksSectionState extends ConsumerState<ThemePacksSection> {
+   Widget build(BuildContext context) {
+     final l10n = context.l10n;
+     final english = AppLocale.usesEnglishFallback;
+-    final lang = english ? 'en' : 'zh';
++    final lang = AppLocale.current.languageCode;
+     final activeId = ref.watch(appearanceProvider.select((s) => s.themePackId));
+     final previewId = ref.watch(themePreviewOverrideProvider.select((p) => p?.pack.id));
+     final userThemes = ref.watch(userThemesProvider).value ?? const <ThemePack>[];
+@@ -590,13 +591,15 @@ class _ThemePackRow extends StatelessWidget {
+   @override
+   Widget build(BuildContext context) {
+     final scheme = Theme.of(context).colorScheme;
+-    final subtitle = pack.description.isNotEmpty
+-        ? pack.description
+-        : [
+-            pack.surfaces.preset.name,
+-            if (pack.typography.readingFont != 'system') pack.typography.readingFont,
+-            ...pack.tags,
+-          ].join(' · ');
++    final russianDescription = themeDescriptionRu(pack.id);
++    final subtitle = russianDescription ??
++        (pack.description.isNotEmpty
++            ? pack.description
++            : [
++                pack.surfaces.preset.name,
++                if (pack.typography.readingFont != 'system') pack.typography.readingFont,
++                ...pack.tags,
++              ].join(' · '));
+     final english = !languageCode.startsWith('zh');
+ 
+     return ListPageRow(
+diff --git a/app/lib/ui/settings/appearance/theme_studio_colors.dart b/app/lib/ui/settings/appearance/theme_studio_colors.dart
+index 6706e2e5..ab5d8675 100644
+--- a/app/lib/ui/settings/appearance/theme_studio_colors.dart
++++ b/app/lib/ui/settings/appearance/theme_studio_colors.dart
+@@ -13,6 +13,7 @@ import '../../theme/theme.dart';
+ import 'hue_slider.dart';
+ import 'theme_studio_controller.dart';
+ import 'theme_studio_controls.dart';
++import 'theme_studio_ru.dart';
+ 
+ typedef _Token = ({String key, String zh, String en, String useZh, String useEn});
+ 
+@@ -444,7 +445,7 @@ class _ColorRow extends StatelessWidget {
+         children: [
+           Semantics(
+             button: true,
+-            label: AppLocale.usesEnglishFallback ? 'Pick $name' : '选择$name',
++            label: AppLocale.isChinese ? '选择$name' : studioRu('Pick $name'),
+             child: InkResponse(
+               key: ValueKey('theme-color-swatch-$id'),
+               radius: 22,
+@@ -499,7 +500,7 @@ class _ColorRow extends StatelessWidget {
+                 ? null
+                 : IconButton(
+                     key: ValueKey('theme-color-clear-$id'),
+-                    tooltip: AppLocale.usesEnglishFallback ? 'Follow the default' : '恢复默认',
++                    tooltip: AppLocale.isChinese ? '恢复默认' : studioRu('Follow the default'),
+                     icon: Icon(AppIcons.clear, size: 18, color: scheme.onSurfaceVariant),
+                     onPressed: () => onChanged(null),
+                   ),
+diff --git a/app/lib/ui/settings/appearance/theme_studio_controller.dart b/app/lib/ui/settings/appearance/theme_studio_controller.dart
+index b5b6644b..f536b4e2 100644
+--- a/app/lib/ui/settings/appearance/theme_studio_controller.dart
++++ b/app/lib/ui/settings/appearance/theme_studio_controller.dart
+@@ -17,6 +17,7 @@ import '../../../themes/theme_pack.dart';
+ import '../../../themes/theme_pack_validator.dart';
+ import '../../theme/accent.dart';
+ import 'theme_packs_section.dart' show themeImportProblemText;
++import 'theme_studio_ru.dart';
+ 
+ enum ThemeFontRole { ui, reading, heading, code }
+ 
+@@ -34,7 +35,7 @@ enum ThemeImageSlot {
+ 
+ const _fontExtensions = ['.ttf', '.otf'];
+ 
+-String _t(String zh, String en) => AppLocale.usesEnglishFallback ? en : zh;
++String _t(String zh, String en) => AppLocale.isChinese ? zh : studioRu(en);
+ 
+ Future<({String name, Uint8List bytes})?> _pickBounded(List<String> extensions, int maxBytes) async {
+   final picked = await FilePicker.pickFile(type: FileType.custom, allowedExtensions: extensions);
+@@ -158,7 +159,11 @@ class ThemeStudioController extends ChangeNotifier {
+     // A new theme is the user's own: the template's titles, tags and attribution stay behind.
+     return ThemePack(
+       id: id,
+-      name: AppLocale.usesEnglishFallback ? '${base.displayName('en')} · Custom' : '${base.name} · 自定义',
++      name: AppLocale.isRussian
++          ? '${base.displayName('ru')} · Своя'
++          : AppLocale.usesEnglishFallback
++          ? '${base.displayName('en')} · Custom'
++          : '${base.name} · 自定义',
+       description: base.description,
+       palette: base.palette,
+       surfaces: base.surfaces,
+diff --git a/app/lib/ui/settings/appearance/theme_studio_controls.dart b/app/lib/ui/settings/appearance/theme_studio_controls.dart
+index d214c760..5206987a 100644
+--- a/app/lib/ui/settings/appearance/theme_studio_controls.dart
++++ b/app/lib/ui/settings/appearance/theme_studio_controls.dart
+@@ -12,8 +12,9 @@ import '../../common/capsule_chip.dart';
+ import '../../common/expand_reveal.dart';
+ import '../../theme/app_icons.dart';
+ import '../../theme/theme.dart';
++import 'theme_studio_ru.dart';
+ 
+-String studioText(String zh, String en) => AppLocale.usesEnglishFallback ? en : zh;
++String studioText(String zh, String en) => AppLocale.isChinese ? zh : studioRu(en);
+ 
+ /// One titled group: [basics] always show, [more] sits behind a fold at the bottom.
+ class StudioGroup extends StatelessWidget {
+diff --git a/app/lib/ui/settings/appearance/theme_studio_json.dart b/app/lib/ui/settings/appearance/theme_studio_json.dart
+index 784d9a9f..5821e88a 100644
+--- a/app/lib/ui/settings/appearance/theme_studio_json.dart
++++ b/app/lib/ui/settings/appearance/theme_studio_json.dart
+@@ -13,6 +13,7 @@ import '../../theme/app_icons.dart';
+ import '../../theme/theme.dart';
+ import 'theme_studio_controller.dart';
+ import 'theme_studio_problems.dart';
++import 'theme_studio_ru.dart';
+ 
+ class ThemeStudioJsonSheet extends StatefulWidget {
+   const ThemeStudioJsonSheet({super.key, required this.controller});
+@@ -88,7 +89,7 @@ class _ThemeStudioJsonSheetState extends State<ThemeStudioJsonSheet> with FieldP
+ 
+   Future<void> _copy() async {
+     await Clipboard.setData(ClipboardData(text: _text.text));
+-    if (mounted) setState(() => _note = AppLocale.usesEnglishFallback ? 'Copied.' : '已复制。');
++    if (mounted) setState(() => _note = AppLocale.isChinese ? '已复制。' : studioRu('Copied.'));
+   }
+ 
+   Future<void> _paste() async {
+diff --git a/app/lib/ui/settings/appearance/theme_studio_preview.dart b/app/lib/ui/settings/appearance/theme_studio_preview.dart
+index 148c3aec..0363e6d0 100644
+--- a/app/lib/ui/settings/appearance/theme_studio_preview.dart
++++ b/app/lib/ui/settings/appearance/theme_studio_preview.dart
+@@ -16,6 +16,7 @@ import '../../chat/widgets/attachments.dart' show AttachButton;
+ import '../../chat/widgets/user_bubble.dart';
+ import '../../theme/app_icons.dart';
+ import '../../theme/theme.dart';
++import 'theme_studio_ru.dart';
+ 
+ enum StudioPreviewPage { chat, newChat }
+ 
+@@ -69,7 +70,7 @@ class ThemeStudioPreview extends StatefulWidget {
+ 
+ class _ThemeStudioPreviewState extends State<ThemeStudioPreview> {
+   final _idle = TextEditingController();
+-  late final _draft = TextEditingController(text: AppLocale.usesEnglishFallback ? 'Tidy up this folder' : '帮我整理一下这个文件夹');
++  late final _draft = TextEditingController(text: AppLocale.isChinese ? '帮我整理一下这个文件夹' : studioRu('Tidy up this folder'));
+ 
+   /// Built once per theme and page: the studio around it rebuilds on every slider tick.
+   Widget? _built;
+@@ -112,7 +113,7 @@ class _ThemeStudioPreviewState extends State<ThemeStudioPreview> {
+             child: Column(
+               crossAxisAlignment: CrossAxisAlignment.stretch,
+               children: [
+-                _Header(title: chat ? studioPreviewTitle : (AppLocale.usesEnglishFallback ? 'New chat' : '新对话')),
++                _Header(title: chat ? studioPreviewTitle : (AppLocale.isChinese ? '新对话' : studioRu('New chat'))),
+                 Expanded(
+                   // Large type or wide gaps: the middle shrinks rather than run under the composer.
+                   child: FittedBox(
+@@ -161,7 +162,7 @@ class _ThemeStudioPreviewState extends State<ThemeStudioPreview> {
+           aspectRatio: ThemeStudioPreview.canvas.aspectRatio,
+           child: Semantics(
+             image: true,
+-            label: AppLocale.usesEnglishFallback ? 'Theme preview' : '主题预览',
++            label: AppLocale.isChinese ? '主题预览' : studioRu('Theme preview'),
+             child: DecoratedBox(
+               position: DecorationPosition.foreground,
+               decoration: BoxDecoration(
+@@ -191,7 +192,7 @@ class _ThemeStudioPreviewState extends State<ThemeStudioPreview> {
+   }
+ }
+ 
+-String get studioPreviewTitle => AppLocale.usesEnglishFallback ? 'Live preview' : '实时预览';
++String get studioPreviewTitle => AppLocale.isChinese ? '实时预览' : studioRu('Live preview');
+ 
+ /// The end of one turn and the start of the next, with the pack's mark between them.
+ class _Conversation extends StatelessWidget {
+diff --git a/app/lib/ui/settings/appearance/theme_studio_sheet.dart b/app/lib/ui/settings/appearance/theme_studio_sheet.dart
+index 9c089d83..0aae6ad4 100644
+--- a/app/lib/ui/settings/appearance/theme_studio_sheet.dart
++++ b/app/lib/ui/settings/appearance/theme_studio_sheet.dart
+@@ -19,6 +19,7 @@ import 'theme_studio_groups.dart';
+ import 'theme_studio_json.dart';
+ import 'theme_studio_preview.dart';
+ import 'theme_studio_problems.dart';
++import '../../../themes/theme_text_ru.dart';
+ 
+ /// The groups in page order, with the names the jump row shows.
+ const _groups = <(String id, String zh, String en)>[
+@@ -151,7 +152,7 @@ class _ThemeStudioSheetState extends ConsumerState<ThemeStudioSheet> {
+ 
+   Future<void> _pickTemplate() async {
+     final english = AppLocale.usesEnglishFallback;
+-    final lang = english ? 'en' : 'zh';
++    final lang = AppLocale.current.languageCode;
+     final picked = await showAppSheet<ThemePack>(
+       context,
+       builder: (sheetContext) => Column(
+@@ -170,8 +171,12 @@ class _ThemeStudioSheetState extends ConsumerState<ThemeStudioSheet> {
+                     shape: RoundedRectangleBorder(borderRadius: AppShape.radiusMd),
+                     leading: _TemplateDot(pack: pack),
+                     title: Text(pack.displayName(lang)),
+-                    subtitle: pack.description.isNotEmpty
+-                        ? Text(pack.description, maxLines: 1, overflow: TextOverflow.ellipsis)
++                    subtitle: (themeDescriptionRu(pack.id) ?? pack.description).isNotEmpty
++                        ? Text(
++                            themeDescriptionRu(pack.id) ?? pack.description,
++                            maxLines: 1,
++                            overflow: TextOverflow.ellipsis,
++                          )
+                         : null,
+                     onTap: () => Navigator.of(sheetContext).pop(pack),
+                   ),

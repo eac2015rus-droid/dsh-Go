@@ -11,14 +11,14 @@
 // the language its author wrote.
 import '../../l10n/l10n.dart';
 
-bool get _russian => AppLocale.current.languageCode.startsWith('ru');
+bool _isRussian(String? languageCode) => (languageCode ?? AppLocale.current.languageCode).startsWith('ru');
 
 /// The pack's name in Russian, or null when this pack has no Russian name —
 /// the caller then keeps whatever the pack itself says.
-String? themeTitleRu(String id) => _russian ? _titles[id] : null;
+String? themeTitleRu(String id, [String? languageCode]) => _isRussian(languageCode) ? _titles[id] : null;
 
 /// The pack's one-line description in Russian, or null to keep the original.
-String? themeDescriptionRu(String id) => _russian ? _descriptions[id] : null;
+String? themeDescriptionRu(String id) => _isRussian(null) ? _descriptions[id] : null;
 
 const _titles = <String, String>{
   'paper': 'Бумага и тушь',

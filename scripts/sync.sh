@@ -119,8 +119,8 @@ fi
 export FLUTTER=${FLUTTER:-}
 (
   cd "$WORK/app"
-  python3 tool/l10n_merge.py --check --locale ru
-  python3 tool/l10n_merge.py --locale ru
+  python3 tool/l10n_merge.py --check
+  python3 tool/l10n_merge.py
 )
 
 # Generated files are not in the repository; keep them at the width the rest of
