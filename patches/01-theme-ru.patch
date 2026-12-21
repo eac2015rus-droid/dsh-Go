@@ -276,7 +276,7 @@ index 2a4fd734..69af80cf 100644
  
      return ListPageRow(
 diff --git a/app/lib/ui/settings/appearance/theme_studio_colors.dart b/app/lib/ui/settings/appearance/theme_studio_colors.dart
-index 6706e2e5..ab5d8675 100644
+index 6706e2e5..003fac08 100644
 --- a/app/lib/ui/settings/appearance/theme_studio_colors.dart
 +++ b/app/lib/ui/settings/appearance/theme_studio_colors.dart
 @@ -13,6 +13,7 @@ import '../../theme/theme.dart';
@@ -292,7 +292,7 @@ index 6706e2e5..ab5d8675 100644
            Semantics(
              button: true,
 -            label: AppLocale.usesEnglishFallback ? 'Pick $name' : '选择$name',
-+            label: AppLocale.isChinese ? '选择$name' : studioRu('Pick $name'),
++            label: AppLocale.isChinese ? '选择$name' : (AppLocale.isRussian ? 'Выбрать $name' : 'Pick $name'),
              child: InkResponse(
                key: ValueKey('theme-color-swatch-$id'),
                radius: 22,
@@ -306,7 +306,7 @@ index 6706e2e5..ab5d8675 100644
                      onPressed: () => onChanged(null),
                    ),
 diff --git a/app/lib/ui/settings/appearance/theme_studio_controller.dart b/app/lib/ui/settings/appearance/theme_studio_controller.dart
-index b5b6644b..f536b4e2 100644
+index b5b6644b..617bd02c 100644
 --- a/app/lib/ui/settings/appearance/theme_studio_controller.dart
 +++ b/app/lib/ui/settings/appearance/theme_studio_controller.dart
 @@ -17,6 +17,7 @@ import '../../../themes/theme_pack.dart';
@@ -322,7 +322,7 @@ index b5b6644b..f536b4e2 100644
  const _fontExtensions = ['.ttf', '.otf'];
  
 -String _t(String zh, String en) => AppLocale.usesEnglishFallback ? en : zh;
-+String _t(String zh, String en) => AppLocale.isChinese ? zh : studioRu(en);
++String _t(String zh, String en, [String? ru]) => AppLocale.isChinese ? zh : studioRu(en, ru);
  
  Future<({String name, Uint8List bytes})?> _pickBounded(List<String> extensions, int maxBytes) async {
    final picked = await FilePicker.pickFile(type: FileType.custom, allowedExtensions: extensions);
@@ -339,8 +339,17 @@ index b5b6644b..f536b4e2 100644
        description: base.description,
        palette: base.palette,
        surfaces: base.surfaces,
+@@ -553,7 +558,7 @@ class ThemeStudioController extends ChangeNotifier {
+         {name: bytes},
+       );
+     } on ThemeValidationException catch (e) {
+-      return fail(_t('这张图片没通过检查（${e.code}）。', 'This image did not pass the check (${e.code}).'));
++      return fail(_t('这张图片没通过检查（${e.code}）。', 'This image did not pass the check (${e.code}).', 'Изображение не прошло проверку (${e.code}).'));
+     }
+     _pushUndo();
+     assets[name] = bytes;
 diff --git a/app/lib/ui/settings/appearance/theme_studio_controls.dart b/app/lib/ui/settings/appearance/theme_studio_controls.dart
-index d214c760..5206987a 100644
+index d214c760..064b13bb 100644
 --- a/app/lib/ui/settings/appearance/theme_studio_controls.dart
 +++ b/app/lib/ui/settings/appearance/theme_studio_controls.dart
 @@ -12,8 +12,9 @@ import '../../common/capsule_chip.dart';
@@ -350,10 +359,50 @@ index d214c760..5206987a 100644
 +import 'theme_studio_ru.dart';
  
 -String studioText(String zh, String en) => AppLocale.usesEnglishFallback ? en : zh;
-+String studioText(String zh, String en) => AppLocale.isChinese ? zh : studioRu(en);
++String studioText(String zh, String en, [String? ru]) => AppLocale.isChinese ? zh : studioRu(en, ru);
  
  /// One titled group: [basics] always show, [more] sits behind a fold at the bottom.
  class StudioGroup extends StatelessWidget {
+@@ -187,7 +188,7 @@ class StudioSlider extends StatelessWidget {
+         ? number(value)
+         : (effective == null
+               ? following
+-              : studioText('$following · 当前 ${number(effective!)}', '$following · now ${number(effective!)}'));
++              : studioText('$following · 当前 ${number(effective!)}', '$following · now ${number(effective!)}', '$following · сейчас ${number(effective!)}'));
+     // Faint but solid: a see-through thumb would show the track through it.
+     final resting = Color.alphaBlend(scheme.onSurfaceVariant.withValues(alpha: 0.32), scheme.surface);
+     return Column(
+@@ -604,7 +605,7 @@ class StudioMissingNote extends StatelessWidget {
+     return Padding(
+       padding: const EdgeInsets.only(top: 4),
+       child: Text(
+-        studioText('还缺文件 $fileName，重新选一个才能保存。', 'The file $fileName is missing. Pick one again before saving.'),
++        studioText('还缺文件 $fileName，重新选一个才能保存。', 'The file $fileName is missing. Pick one again before saving.', 'Файл $fileName отсутствует. Выберите его заново перед сохранением.'),
+         style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.error),
+       ),
+     );
+diff --git a/app/lib/ui/settings/appearance/theme_studio_groups.dart b/app/lib/ui/settings/appearance/theme_studio_groups.dart
+index 8bc7f613..da503746 100644
+--- a/app/lib/ui/settings/appearance/theme_studio_groups.dart
++++ b/app/lib/ui/settings/appearance/theme_studio_groups.dart
+@@ -15,7 +15,7 @@ import 'theme_studio_colors.dart';
+ import 'theme_studio_controller.dart';
+ import 'theme_studio_controls.dart';
+ 
+-String _t(String zh, String en) => studioText(zh, en);
++String _t(String zh, String en, [String? ru]) => studioText(zh, en, ru);
+ 
+ String? _blankToNull(String text) => text.trim().isEmpty ? null : text;
+ 
+@@ -247,7 +247,7 @@ class StudioColorGroup extends _Group {
+               key: const ValueKey('theme-studio-all-colors'),
+               icon: const Icon(AppIcons.color, size: 16),
+               label: Text(
+-                changed == 0 ? _t('全部颜色', 'All colors') : _t('全部颜色 · 已改 $changed 项', 'All colors · $changed changed'),
++                changed == 0 ? _t('全部颜色', 'All colors') : _t('全部颜色 · 已改 $changed 项', 'All colors · $changed changed', 'Все цвета · изменено: $changed'),
+               ),
+               onPressed: () => unawaited(
+                 showAppSheet<void>(
 diff --git a/app/lib/ui/settings/appearance/theme_studio_json.dart b/app/lib/ui/settings/appearance/theme_studio_json.dart
 index 784d9a9f..5821e88a 100644
 --- a/app/lib/ui/settings/appearance/theme_studio_json.dart

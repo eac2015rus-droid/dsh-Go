@@ -8,8 +8,8 @@ library;
 import '../../../l10n/l10n.dart';
 
 /// [english] in Russian when the app is Russian, else the English text as is.
-String studioRu(String english) =>
-    AppLocale.isRussian ? (themeStudioRu[english] ?? english) : english;
+String studioRu(String english, [String? russian]) =>
+    AppLocale.isRussian ? (russian ?? themeStudioRu[english] ?? english) : english;
 
 const themeStudioRu = <String, String>{
   '\$following · now \${number(effective!)}': '\$following · сейчас \${number(effective!)}',
